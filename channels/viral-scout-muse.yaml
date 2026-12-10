@@ -1,0 +1,34 @@
+# Copie para repos/viral-scout/profiles/<nome-do-canal>.yaml e preencha o nicho.
+name: muse-studio
+output_dir: reports/muse-studio
+business: "Descreva o canal, o público, o idioma e a proposta editorial."
+
+discover:
+  youtube:
+    window: week
+    shorts: true
+    per_query: 30
+    keywords: []
+    languages: {}
+    region: BR
+    hashtags: []
+  tiktok:
+    keywords: []
+    hashtags: []
+
+watch:
+  youtube: []
+  instagram: []
+  tiktok: []
+
+seeds: []
+
+filters:
+  min_views: 1000
+  max_age_days: 30
+  must_match: ""
+  exclude: []
+
+enrich_top: 30
+recheck: {max_age_days: 30, limit: 30}
+report: {top: 20, hooks: 10, transcripts: 10}

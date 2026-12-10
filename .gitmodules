@@ -1,0 +1,33 @@
+[submodule "repos/auto-editor"]
+	path = repos/auto-editor
+	url = https://github.com/WyattBlue/auto-editor.git
+[submodule "repos/humanizer"]
+	path = repos/humanizer
+	url = https://github.com/blader/humanizer.git
+[submodule "repos/laya"]
+	path = repos/laya
+	url = https://github.com/NandhaKishorM/laya.git
+[submodule "repos/mattpocock-skills"]
+	path = repos/mattpocock-skills
+	url = https://github.com/mattpocock/skills.git
+[submodule "repos/opencut"]
+	path = repos/opencut
+	url = https://github.com/OpenCut-app/OpenCut.git
+[submodule "repos/outlier-lab"]
+	path = repos/outlier-lab
+	url = https://github.com/spiritpaper/outlier-lab.git
+[submodule "repos/rea"]
+	path = repos/rea
+	url = https://github.com/morluto/rea.git
+[submodule "repos/remotion"]
+	path = repos/remotion
+	url = https://github.com/remotion-dev/remotion.git
+[submodule "repos/scroll-craft"]
+	path = repos/scroll-craft
+	url = https://github.com/nateherkai/scroll-craft.git
+[submodule "repos/viral-scout"]
+	path = repos/viral-scout
+	url = https://github.com/disit-tech/viral-scout.git
+[submodule "repos/VoiceStudio"]
+	path = repos/VoiceStudio
+	url = https://github.com/debpalash/VoiceStudio.git

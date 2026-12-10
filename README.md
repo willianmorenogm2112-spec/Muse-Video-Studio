@@ -50,4 +50,3 @@ Para análise do seu canal, ideias, nicho e estilo, comece por `CONTENT_DIAGNOSI
 | Geração de cenas | Google Flow | Guia em `templates/FLOW_PROMPTS.md`. |
 
 Os repositórios listados em `repos/` são submódulos vinculados aos projetos originais; obtenha-os com `git submodule update --init --recursive`. São códigos-fonte, não aplicativos desktop já compilados. Confira dependências e licença antes de instalar ou executar. Código aberto não concede direito sobre vídeos, músicas ou imagens de terceiros. As regras de plataformas e recursos do Flow mudam; use as páginas oficiais em `research/SOURCES.md`.
-

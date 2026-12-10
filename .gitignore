@@ -1,0 +1,33 @@
+# Secrets and local credentials
+**/.env
+**/.env.*
+!**/.env.example
+**/credentials.json
+**/*token*.json
+
+# Local runtimes and downloaded models
+**/.venv/
+**/venv/
+**/node_modules/
+**/__pycache__/
+**/*.py[cod]
+**/.next/
+**/dist/
+**/build/
+**/models/
+**/checkpoints/
+
+# Local generated content and temporary artifacts
+projects/*/media/
+projects/*/renders/
+exports/*
+!exports/README.md
+archive/*
+!archive/README.md
+repos/viral-scout/data/
+repos/viral-scout/reports/
+repos/viral-scout/profiles/*.yaml
+!repos/viral-scout/profiles/_template.yaml
+!repos/viral-scout/profiles/example-*.yaml
+Thumbs.db
+Desktop.ini
