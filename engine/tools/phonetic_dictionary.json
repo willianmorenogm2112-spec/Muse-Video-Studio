@@ -1,0 +1,57 @@
+{
+  "version": "2.0",
+  "locale": "pt-BR",
+  "description": "Dicionário fonético centralizado Studio V2 aplicado automaticamente antes do TTS.",
+  "properNames": [
+    { "pattern": "\\bBuguis\\b", "replace": "Búguis", "flags": "i" },
+    { "pattern": "\\bBugui\\b", "replace": "Búgui", "flags": "i" },
+    { "pattern": "\\bBugi\\b", "replace": "Búgui", "flags": "i" }
+  ],
+  "unitsAndSymbols": [
+    { "pattern": "(\\d+(?:[.,]\\d+)?)\\s*°\\s*C(?![A-Za-zÀ-ÿ])", "replace": "\\1 graus Celsius", "flags": "i" },
+    { "pattern": "°\\s*C(?![A-Za-zÀ-ÿ])", "replace": "graus Celsius", "flags": "i" },
+    { "pattern": "(\\d+(?:[.,]\\d+)?)\\s*°\\s*F(?![A-Za-zÀ-ÿ])", "replace": "\\1 graus Fahrenheit", "flags": "i" },
+    { "pattern": "°\\s*F(?![A-Za-zÀ-ÿ])", "replace": "graus Fahrenheit", "flags": "i" },
+    { "pattern": "\\b1\\s*mg\\b", "replace": "1 miligrama", "flags": "i" },
+    { "pattern": "(\\d+(?:[.,]\\d+)?)\\s*mg\\b", "replace": "\\1 miligramas", "flags": "i" },
+    { "pattern": "\\bmg\\b", "replace": "miligramas", "flags": "i" },
+    { "pattern": "\\b1\\s*kg\\b", "replace": "1 quilo", "flags": "i" },
+    { "pattern": "(\\d+(?:[.,]\\d+)?)\\s*kg\\b", "replace": "\\1 quilos", "flags": "i" },
+    { "pattern": "\\bkg\\b", "replace": "quilos", "flags": "i" },
+    { "pattern": "\\b1\\s*ml\\b", "replace": "1 mililitro", "flags": "i" },
+    { "pattern": "(\\d+(?:[.,]\\d+)?)\\s*ml\\b", "replace": "\\1 mililitros", "flags": "i" },
+    { "pattern": "\\bml\\b", "replace": "mililitros", "flags": "i" },
+    { "pattern": "\\b1\\s*km/h\\b", "replace": "1 quilômetro por hora", "flags": "i" },
+    { "pattern": "(\\d+(?:[.,]\\d+)?)\\s*km/h\\b", "replace": "\\1 quilômetros por hora", "flags": "i" },
+    { "pattern": "\\bkm/h\\b", "replace": "quilômetros por hora", "flags": "i" },
+    { "pattern": "\\b1\\s*km\\b", "replace": "1 quilômetro", "flags": "i" },
+    { "pattern": "(\\d+(?:[.,]\\d+)?)\\s*km\\b", "replace": "\\1 quilômetros", "flags": "i" },
+    { "pattern": "(\\d+(?:[.,]\\d+)?)\\s*ms\\b", "replace": "\\1 milissegundos", "flags": "i" },
+    { "pattern": "(\\d+(?:[.,]\\d+)?)\\s*%", "replace": "\\1 por cento", "flags": "" }
+  ],
+  "acronyms": [
+    { "pattern": "\\bBPM\\b", "replace": "bê pê ême", "flags": "i" },
+    { "pattern": "\\bA2A\\b", "replace": "á dois á", "flags": "i" },
+    { "pattern": "\\bATP\\b", "replace": "á tê pê", "flags": "i" },
+    { "pattern": "\\bTRPV1\\b", "replace": "tê érre pê vê um", "flags": "i" },
+    { "pattern": "CO₂|\\bCO2\\b", "replace": "cê ó dois", "flags": "i" },
+    { "pattern": "O₂|\\bO2\\b", "replace": "ó dois", "flags": "i" },
+    { "pattern": "\\bDNA\\b", "replace": "dê êne á", "flags": "" },
+    { "pattern": "\\bRNA\\b", "replace": "érre êne á", "flags": "" },
+    { "pattern": "\\bECG\\b", "replace": "ê cê gê", "flags": "" },
+    { "pattern": "\\bEEG\\b", "replace": "ê ê gê", "flags": "" },
+    { "pattern": "\\bUTI\\b", "replace": "ú tê í", "flags": "" },
+    { "pattern": "\\bpH\\b", "replace": "pê agá", "flags": "" },
+    { "pattern": "\\bUV\\b", "replace": "ú vê", "flags": "" },
+    { "pattern": "\\bSHU\\b", "replace": "unidades Scoville", "flags": "" },
+    { "pattern": "\\bFPS\\b", "replace": "êfe pê ésse", "flags": "i" }
+  ],
+  "forbiddenRawForTts": [
+    "\\bBugui\\b",
+    "\\bBugi\\b",
+    "\\bBPM\\b",
+    "\\bA2A\\b",
+    "°\\s*C",
+    "\\d\\s*mg\\b"
+  ]
+}

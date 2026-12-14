@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <title>__TITLE__ — E Se Bugasse? (Studio V2)</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="stylesheet" href="../../engine/fonts/fonts.css">
+  <style>
+    html, body { margin: 0; padding: 0; background: #070b18; overflow: hidden; }
+    canvas { display: block; width: 100vw; height: 100vh; object-fit: contain; }
+  </style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script src="../../engine/runtime/motion.js"></script>
+<script src="../../engine/runtime/draw.js"></script>
+<script src="../../engine/runtime/design_system.js"></script>
+<script src="../../engine/runtime/camera_rig.js"></script>
+<script src="../../engine/runtime/synth.js"></script>
+<script src="../../engine/runtime/stage.js"></script>
+<script src="../../engine/runtime/bugui_rig.js"></script>
+<script src="../../engine/runtime/bugui_presets.js"></script>
+<script src="../../engine/runtime/bugui_scenes.js"></script>
+<!-- Pré-processamento fonético + sincronização:
+     python engine/tools/sync_audio.py --narr narrador.wav --bugui bugui.wav --script projects/__SLUG__/script.json --fps 60 --max-pause 0.16 --keep-pause 0.08 --turn-pause 0.10 --out projects/__SLUG__ -->
+<script src="words.js" onerror="window.WORDS=[]"></script>
+<script src="voice_envelope.js" onerror="window.AUDIO_DUR=0;window.VOICE_FPS=60;window.SPEAKER_TURNS=[];window.VOICE_AMP=[];"></script>
+<script>
+/* =========================================================================
+   __TITLE__ — STUDIO V2 (9:16)
+   - Frame 0 Hook imediato com CameraRig 4 camadas (0.3x / 0.7x / 1.0x / 1.3x)
+   - Rig modular: spring physics + idle contínuo + 6 visemas + trava activeSpeaker
+   - Direção de arte orgânica (sem gridFloor, sem banners meta, sem steppers)
+   - Safe Zones rígidas: TOP=220, BOTTOM=380, RIGHT=190 (x<=890), LEFT=60
+   - SUBTITLE_LANE dedicada: y 1320..1460 (máximo 2-3 palavras por bloco)
+   ========================================================================= */
+const W = __W__, H = __H__, FPS = __FPS__, BPM = __BPM__, B_SEC = 60 / BPM;
+const P = B.PALETTE;
+const DUR = (typeof window.AUDIO_DUR === 'number' && window.AUDIO_DUR > 1) ? window.AUDIO_DUR : __DUR__;
+
+Film.config({ w: W, h: H, fps: FPS, dur: DUR, bpm: BPM, bg: '#090e1f', title: '__TITLE__', studioV2: true });
+
+const at = (word, nth = 1, fallback = 0) => {
+  if (!window.WORDS || !window.WORDS.length) return fallback;
+  const norm = String(word).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '');
+  const hits = window.WORDS.filter((x) => x.w === norm);
+  return hits[nth - 1] ? hits[nth - 1].start : fallback;
+};
+
+const T1 = Math.min(DUR * 0.34, Math.max(2.2, DUR * 0.30));
+const T2 = Math.min(DUR * 0.70, Math.max(T1 + 2.4, DUR * 0.66));
+
+CameraRig.cueTransition(Film, T1, 'ZoomDiveTransition', { preLap: 0.14 });
+CameraRig.cueTransition(Film, T2, 'WhipPanTransition', { dir: 'left', preLap: 0.08 });
+
+// CENA 1: HOOK IN-MEDIA-RES NO FRAME 0 + TRANSIÇÃO NATURAL (0 .. T1)
+Film.scene(0, T1, (g, t, c) => {
+  const T = c.T;
+  const V = B.voiceState(T, FPS);
+  const cam = CameraRig.evaluate(t, c.dur, {
+    keyframes: [
+      [0.0, { preset: 'medium', x: 455, y: 880 }],
+      [0.55, { preset: 'closeup', x: 430, y: 780, rot: -0.012 }],
+    ],
+    driftAmp: 1.0,
+    trauma: M.clamp((t - 0.1) < 0.3 ? 0.28 : 0),
+  }, W, H);
+
+  const act = B.choreo(t, [
+    { t: 0.00, x: 350, y: 1245, scale: 1.48, turn: 0.32, lean: 0.08, lookX: 0.7, lookY: -0.25 },
+    { t: 1.05, x: 390, y: 1245, scale: 1.52, turn: -0.18, lean: -0.09, lookX: 0.55, lookY: -0.35 },
+  ], { loopAmp: 0.5 });
+
+  CameraRig.render(g, W, H, cam, {
+    bgFar: (gg) => BS.SceneEnvironment(gg, W, H, T, { preset: 'kitchen', layer: 'bgFar' }),
+    bgMid: (gg) => BS.SceneEnvironment(gg, W, H, T, { preset: 'kitchen', layer: 'bgMid' }),
+    actors: (gg) => {
+      B.moon(gg, {
+        x: 670, y: 445, scale: 1.06, t: T, fps: FPS,
+        open: V.narratorOpen, viseme: V.narratorViseme, activeSpeaker: V.activeSpeaker,
+        eyeExpression: V.activeSpeaker === 'narrator' ? B.EYE_EXPRESSIONS.SKEPTICAL : B.EYE_EXPRESSIONS.FOCUSED,
+        lookX: -0.65, lookY: 0.35, prop: 'pointer', laserTarget: [act.x + 20, act.y - 310],
+      });
+      B.bugui(gg, {
+        x: act.x, y: act.y, scale: act.scale, t: T, fps: FPS,
+        open: V.buguiOpen, viseme: V.buguiViseme, activeSpeaker: V.activeSpeaker,
+        outfit: 'casual', state: 'normal',
+        mood: t > 0.9 ? 'curious' : 'smug',
+        eyeExpression: t > 0.9 ? B.EYE_EXPRESSIONS.WIDE_SHOCK : B.EYE_EXPRESSIONS.FOCUSED,
+        action: 'point_argue',
+        actionBlend: act.actionBlend,
+        headFollowX: act.headFollowX, headFollowY: act.headFollowY, hairFollowRot: act.hairFollowRot,
+        turn: act.turn, lean: act.lean, lookX: act.lookX, lookY: act.lookY,
+      });
+    },
+    foregroundFX: (gg) => BS.SceneEnvironment(gg, W, H, T, { preset: 'kitchen', layer: 'foregroundFX' }),
+  });
+
+  // 1 foco curto no terço superior seguro (y >= 220, longe da Lua em x=735)
+  DS.focusBadge(g, 330, 295, 'LIMITE REAL', { bg: P.yellow, color: '#091024', size: 32, maxWords: 3 });
+}, 'hook-cozinha');
+
+// CENA 2: MERGULHO CIENTÍFICO ORGÂNICO + MÉTRICA SYNC COM BPM (T1 .. T2)
+Film.scene(T1, T2, (g, t, c) => {
+  const T = c.T;
+  const V = B.voiceState(T, FPS);
+  const cam = CameraRig.evaluate(t, c.dur, {
+    keyframes: [
+      [0.0, { preset: 'wide', x: 475, y: 860 }],
+      [0.45, { preset: 'medium', x: 475, y: 820, rot: 0.01 }],
+    ],
+    driftAmp: 1.0,
+  }, W, H);
+  const vesselPts = [[120, 960], [340, 740], [620, 1080], [860, 790]];
+  const bpmLive = Math.round(88 + M.clamp(t / Math.max(0.5, c.dur)) * 96);
+
+  CameraRig.render(g, W, H, cam, {
+    bgFar: (gg) => BS.SceneEnvironment(gg, W, H, T, { preset: 'bodyInterior', layer: 'bgFar' }),
+    bgMid: (gg) => {
+      BS.SceneEnvironment(gg, W, H, T, { preset: 'bodyInterior', layer: 'bgMid' });
+      BS.science.organicVessel(gg, vesselPts, 54, T, { bpm: bpmLive, pulseAmp: 0.16, color: '#e11d48', wallColor: '#fda4af' });
+      BS.science.particleFlow(gg, vesselPts, T, { count: 16, speed: 0.45 + (bpmLive - 88) * 0.004, color: '#fb7185', glowColor: '#ffe4e6' });
+      BS.science.bpmOrganPulse(gg, 475, 860, 145, bpmLive, T, { color: '#f43f5e', rimColor: '#fda4af' });
+    },
+    actors: (gg) => {
+      B.moon(gg, {
+        x: 670, y: 390, scale: 0.96, t: T, fps: FPS,
+        open: V.narratorOpen, viseme: V.narratorViseme, activeSpeaker: V.activeSpeaker,
+        eyeExpression: B.EYE_EXPRESSIONS.FOCUSED, lookX: -0.6, lookY: 0.4, prop: 'glasses',
+      });
+    },
+    foregroundFX: (gg) => BS.SceneEnvironment(gg, W, H, T, { preset: 'bodyInterior', layer: 'foregroundFX' }),
+  });
+
+  DS.organicGauge(g, 330, 440, M.clamp(0.32 + (t / Math.max(0.5, c.dur)) * 0.62), T, {
+    label: 'PULSO', unit: 'BPM', valText: String(bpmLive), color: '#fb7185',
+  });
+}, 'mergulho-organico');
+
+// CENA 3: CRISE FÍSICA + DUTCH PANIC + OPEN LOOP PARA FRAME 0 (T2 .. DUR)
+Film.scene(T2, DUR, (g, t, c) => {
+  const T = c.T;
+  const V = B.voiceState(T, FPS);
+  const panicP = M.clamp(t / Math.max(0.5, c.dur * 0.55));
+  const loopBack = M.clamp((T - (DUR - 0.55)) / 0.55);
+  const cam = CameraRig.evaluate(t, c.dur, {
+    keyframes: [
+      [0.0, { preset: 'medium', x: 465, y: 860 }],
+      [0.30, { preset: 'dutchPanic', x: 445, y: 830 }],
+      [Math.max(0.35, c.dur - 0.55), { preset: 'medium', x: 455, y: 880 }],
+    ],
+    trauma: panicP > 0.20 && loopBack < 0.2 ? 0.72 : 0,
+    traumaStart: 0.30,
+    traumaDecay: 2.2,
+  }, W, H);
+
+  const act = B.choreo(t, [
+    { t: 0.00, x: 440, y: 1245, scale: 1.54, turn: -0.25, lean: -0.14, lookX: -0.4, lookY: -0.2 },
+    { t: Math.max(0.5, c.dur * 0.65), x: 365, y: 1245, scale: 1.50, turn: 0.22, lean: 0.05, lookX: 0.6, lookY: -0.25 },
+  ], { loopAmp: 0.45 });
+
+  CameraRig.render(g, W, H, cam, {
+    bgFar: (gg) => BS.SceneEnvironment(gg, W, H, T, { preset: 'bedroomNight', layer: 'bgFar' }),
+    bgMid: (gg) => BS.SceneEnvironment(gg, W, H, T, { preset: 'bedroomNight', layer: 'bgMid' }),
+    actors: (gg) => {
+      B.moon(gg, {
+        x: 670, y: 400, scale: 1.02, t: T, fps: FPS,
+        open: V.narratorOpen, viseme: V.narratorViseme, activeSpeaker: V.activeSpeaker,
+        eyeExpression: B.EYE_EXPRESSIONS.SKEPTICAL, lookX: -0.65, lookY: 0.4,
+      });
+      B.bugui(gg, {
+        x: act.x, y: act.y, scale: act.scale, t: T, fps: FPS,
+        open: V.buguiOpen, viseme: V.buguiViseme, activeSpeaker: V.activeSpeaker,
+        outfit: 'pajamas', state: panicP > 0.35 ? 'sweating' : 'flushed',
+        mood: 'shock',
+        eyeExpression: panicP > 0.35 ? B.EYE_EXPRESSIONS.PINPRICK_PANIC : B.EYE_EXPRESSIONS.PAIN_SQUINT,
+        action: loopBack > 0.4 ? 'point_argue' : 'flail_panic',
+        actionBlend: act.actionBlend,
+        headFollowX: act.headFollowX, headFollowY: act.headFollowY, hairFollowRot: act.hairFollowRot,
+        turn: act.turn, lean: act.lean, lookX: act.lookX, lookY: act.lookY,
+      });
+    },
+    foregroundFX: (gg) => BS.SceneEnvironment(gg, W, H, T, { preset: 'bedroomNight', layer: 'foregroundFX' }),
+  });
+
+  DS.focusBadge(g, 330, 295, 'SEM SAÍDA', { bg: '#ef4444', color: '#ffffff', size: 32, maxWords: 3 });
+}, 'crise-e-loop');
+
+// OVERLAY GLOBAL STUDIO V2: TRANSIÇÕES MOTIVADAS + PÓS-PROCESSAMENTO + LEGENDA DEDICADA
+Film.overlay((g, T) => {
+  CameraRig.transitions.ZoomDiveTransition(g, W, H, T, T1, { preDur: 0.22, postDur: 0.18 });
+  CameraRig.transitions.WhipPanTransition(g, W, H, T, T2, { dir: 'left', dur: 0.24 });
+  DS.PostProcessOverlay(g, W, H, T, { grain: 0.038, grainFps: 12, vignette: 0.24 });
+  B.captions(g, W, H, T, null, { style: 'v2_clean', maxWords: 3 });
+});
+
+// ÁUDIO: VOZ + TRILHA AUTO-DUCKED (-16dB) + MUSIC CUT DRAMÁTICO + FOLEY DE AMBIÊNCIA (-24dB)
+if (window.WORDS && window.WORDS.length) {
+  Film.voice('voice.wav', { start: 0 });
+}
+Film.music({ bpm: BPM, bars: Math.ceil(DUR / (B_SEC * 4)), style: 'doc', root: 'D', scale: 'minor', gain: 0.24, fadeOut: 0.8 });
+Film.foleyLoop('kitchen_hum', { t: 0, dur: Math.max(0.4, T1), gainDb: -24 });
+Film.foleyLoop('body_pulse', { t: T1, dur: Math.max(0.4, T2 - T1), bpm: 132, gainDb: -24 });
+Film.foleyLoop('room_night', { t: T2, dur: Math.max(0.4, DUR - T2), gainDb: -24 });
+Film.musicCut(Math.max(0.3, T2 + 0.35), 0.32, { mode: 'sub_bass' });
+Film.cue(0.05, 'bassDrop', { gain: 0.8 });
+Film.start();
+</script>
+</body>
+</html>
