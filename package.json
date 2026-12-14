@@ -1,0 +1,15 @@
+{
+  "name": "motion-studio-pack",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Motion Studio Pack — E Se Bugasse? (Studio V2)",
+  "scripts": {
+    "doctor": "node engine/tools/doctor.mjs",
+    "new": "node engine/tools/new.mjs",
+    "qa:check": "node engine/tools/qa_check.mjs",
+    "check": "node engine/tools/check.mjs",
+    "render": "node engine/tools/render.mjs",
+    "snap": "node engine/tools/snap.mjs",
+    "audio": "node engine/tools/audio.mjs"
+  }
+}
