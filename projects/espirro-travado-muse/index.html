@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
   <meta charset="utf-8">
-  <title>espirro-travado-muse — E Se Bugasse? (Shorts Studio V2 · Pilares 2 & 3)</title>
+  <title>E se você segurar um espirro com toda força? — Co-Produção V2 (60 FPS Studio V3)</title>
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <link rel="stylesheet" href="../../engine/fonts/fonts.css">
   <style>
@@ -26,142 +26,968 @@
 <script src="../../engine/runtime/bugui_rig.js"></script>
 <script src="../../engine/runtime/bugui_presets.js"></script>
 <script src="../../engine/runtime/bugui_scenes.js"></script>
-<!-- Pré-processamento fonético + sincronização:
-     python engine/tools/sync_audio.py --narr narrador.wav --bugui bugui.wav --script projects/espirro-travado-muse/script.json --fps 60 --max-pause 0.16 --keep-pause 0.08 --turn-pause 0.10 --out projects/espirro-travado-muse -->
 <script src="words.js" onerror="window.WORDS=[]"></script>
 <script src="voice_envelope.js" onerror="window.AUDIO_DUR=0;window.VOICE_FPS=60;window.SPEAKER_TURNS=[];window.VOICE_AMP=[];"></script>
 <script>
-const W=1080,H=1920,FPS=60,BPM=112;
-const DUR=(typeof window.AUDIO_DUR==='number'&&window.AUDIO_DUR>1)?window.AUDIO_DUR:27.91;
-Film.config({w:W,h:H,fps:FPS,dur:DUR,bpm:BPM,bg:'#090e1f',title:'E se você segurar um espirro?',studioV2:true,v3Hybrid:true});
-[1.68,4.40,7.15,9.40,12.10,14.70,17.20,19.55,21.35,23.20,26.35].forEach(tc=>Film.cut(tc));
-Film.cue(0.02,'bassDrop',{gain:0.9});
-Film.cue(1.70,'whoosh',{gain:0.7});
-Film.cue(4.30,'zoom_tunnel',{gain:0.7});
-Film.cue(9.35,'riser',{gain:0.75});
-Film.cue(12.00,'zoom_tunnel',{gain:0.8});
-Film.cue(14.60,'heartbeat',{gain:0.8});
-Film.cue(17.22,'gasp_shock',{gain:0.9});
-Film.cue(19.55,'boom',{gain:1.0});
-Film.cue(19.62,'slap_thwack',{gain:0.9});
-Film.cue(20.10,'whoosh',{gain:0.8});
-Film.cue(23.15,'pop',{gain:0.7});
-Film.cue(26.35,'rewind',{gain:0.8});
-Film.foleyLoop('room_night',{from:0,to:19.55,gainDb:-26});
+/* =========================================================================
+   E SE VOCÊ SEGURAR UM ESPIRRO COM TODA FORÇA? — CO-PRODUÇÃO V2 (60 FPS)
+   - Base vocal real do Muse (27.91s, Bugui G duro + Lua Charon) + Mix Broadcast
+   - Reescrita Studio V3 60 FPS: megaCloseCareta, lowHero, dollyArc, dutchPanic,
+     crashZoom, bulletTime no tímpano, anatomia sagital em Canvas 2D, dramaticEyeStrip,
+     animeImpactFrame e explosão física de papéis/caneca sem zoom borrado.
+   - Zero sobreposição: HUD (cx=200, cy=340), loopBridge no topo direito (x=645, y=295).
+   ========================================================================= */
+const W = 1080, H = 1920, FPS = 60, BPM = 114;
+const P = B.PALETTE;
+const DUR = (typeof window.AUDIO_DUR === 'number' && window.AUDIO_DUR > 1) ? window.AUDIO_DUR : 27.91;
+
+Film.config({
+  w: W, h: H, fps: FPS, dur: DUR, bpm: BPM, bg: '#090e1f',
+  title: 'E se você segurar um espirro com toda força?',
+  studioV2: true, v3Hybrid: true
+});
+
+// Cortes motivados por palavra/batida (nenhum plano > 2.7s, zero janela plana)
+const CUTS = [0.86, 1.72, 3.12, 4.45, 7.12, 8.24, 9.42, 12.10, 14.32, 15.80, 17.20, 18.22, 19.12, 19.55, 20.62, 21.95, 23.22, 24.85, 26.36];
+CUTS.forEach((tc) => Film.cut(tc));
+
+// Transições e Sound Design em camadas (Synth Foley Tátil + SFX WAV Reais)
+Film.cue(0.01, 'bassDrop', { gain: 0.92 });
+Film.cue(0.18, 'cheek_inflate', { gain: 0.80 });
+Film.cue(0.86, 'cartoon_boing', { gain: 0.72 });
+CameraRig.cueTransition(Film, 1.72, 'WhipPanTransition', { dir: 'left', preLap: 0.08 });
+Film.cue(2.40, 'steam_hiss', { gain: 0.68 });
+Film.cue(3.12, 'stamp', { gain: 0.85 });
+CameraRig.cueTransition(Film, 4.45, 'ZoomDiveTransition', { preLap: 0.12 });
+Film.cue(7.12, 'smear_zip', { gain: 0.76 });
+Film.cue(8.24, 'cheek_inflate', { gain: 0.85 });
+CameraRig.cueTransition(Film, 9.42, 'ZoomDiveTransition', { preLap: 0.14 });
+Film.cue(9.50, 'riser', { gain: 0.72 });
+Film.cue(10.65, 'ecg_beep', { gain: 0.60, pitch: 1.0 });
+Film.cue(11.35, 'ecg_beep', { gain: 0.66, pitch: 1.18 });
+Film.cue(11.78, 'stamp', { gain: 0.84 });
+CameraRig.cueTransition(Film, 12.10, 'WhipPanTransition', { dir: 'left', preLap: 0.08 });
+Film.cue(12.10, 'record_scratch', { gain: 0.78 });
+Film.cue(13.05, 'clock_tension', { gain: 0.68 });
+CameraRig.cueTransition(Film, 14.32, 'ZoomDiveTransition', { preLap: 0.10 });
+Film.cue(14.70, 'heartbeat', { gain: 0.86 });
+Film.cue(15.80, 'ear_pop', { gain: 0.92 });
+Film.cue(16.05, 'tinnitus', { dur: 0.85, gain: 0.44 });
+CameraRig.cueTransition(Film, 17.20, 'WhipPanTransition', { dir: 'right', preLap: 0.06 });
+Film.cue(17.22, 'gasp_shock', { gain: 0.94 });
+Film.cue(18.22, 'stamp', { gain: 0.88 });
+Film.cue(19.12, 'inhale_gasp', { gain: 0.85 });
+// Clímax do espirro gigante exatamente na janela limpa (19.55..20.55)
+Film.cue(19.55, 'boom', { gain: 1.0 });
+Film.cue(19.56, 'slap_thwack', { gain: 0.92 });
+Film.cue(19.58, 'thunder', { gain: 0.78 });
+Film.cue(19.68, 'whoosh', { gain: 0.90 });
+Film.cue(19.78, 'paper', { gain: 0.86 });
+Film.cue(19.95, 'splash', { gain: 0.82 });
+Film.cue(20.62, 'cartoon_slip', { gain: 0.78 });
+Film.cue(22.86, 'whoosh', { gain: 0.74 });
+CameraRig.cueTransition(Film, 23.22, 'WhipPanTransition', { dir: 'left', preLap: 0.08 });
+Film.cue(23.25, 'brass_sting', { gain: 0.74 });
+Film.cue(24.85, 'steam_hiss', { gain: 0.82 });
+Film.cue(26.36, 'rewind', { gain: 0.84 });
+Film.cue(26.85, 'inhale_gasp', { gain: 0.78 });
+
+Film.foleyLoop('room_night', { from: 0, to: 9.42, gainDb: -25 });
+Film.foleyLoop('body_pulse', { from: 9.42, to: 17.20, gainDb: -24, bpm: 146 });
+Film.foleyLoop('room_night', { from: 17.20, to: DUR, gainDb: -26 });
 Film.musicGears([
- {start:0.4,end:9.40,gear:1,bpm:108},
- {start:9.40,end:19.55,gear:2,bpm:122},
- {start:19.55,end:DUR,gear:3,bpm:130,heartBpm:150}
+  { start: 0.35, end: 9.42, gear: 1, bpm: 108 },
+  { start: 9.42, end: 19.55, gear: 2, bpm: 122 },
+  { start: 19.55, end: DUR, gear: 3, bpm: 130, heartBpm: 152 }
 ]);
 Film.voice('voice.wav');
-function pressureAt(T){
-  if(T<1.68) return 1+2*(T/1.68);
-  if(T<9.40) return 3+5*((T-1.68)/7.72);
-  if(T<17.13) return 8+12*Math.pow((T-9.40)/7.73,1.2);
-  if(T<19.55) return 20;
-  if(T<20.50) return Math.max(1,20-19*((T-19.55)/0.95));
-  return 1+3*Math.max(0,(T-26.35)/1.56);
+
+function pressureAt(T) {
+  if (T < 1.68) return 1 + 2.5 * (T / 1.68);
+  if (T < 9.42) return 3.5 + 5.5 * ((T - 1.68) / 7.74);
+  if (T < 12.10) return 9 + 11 * Math.pow((T - 9.42) / 2.68, 1.15);
+  if (T < 19.55) return 20;
+  if (T < 20.62) return Math.max(1, 20 - 19 * ((T - 19.55) / 1.07));
+  return 1 + 2.5 * Math.max(0, (T - 26.36) / 1.55);
 }
-function hud(g,T){
-  const val=pressureAt(T);
-  DS.organicGauge(g,232,392,Math.min(1,val/20),T,{r:104,label:'PRESSÃO',valText:val.toFixed(0)+'x'});
-}
-function bedroom(g,T,camPreset,buguiOpts,moonOpts){
-  const V=B.voiceState(T,FPS);
-  const cam=CameraRig.evaluate(T%3.8,3.8,{keyframes:[[0,{preset:camPreset,x:470,y:850}],[3.8,{preset:camPreset,x:500,y:830}]]},W,H);
-  CameraRig.render(g,W,H,cam,{
-    bgSky:(gg)=>BS.SceneEnvironment(gg,W,H,T,{preset:'bedroomNight',layer:'bgSky'}),
-    bgFar:(gg)=>BS.SceneEnvironment(gg,W,H,T,{preset:'bedroomNight',layer:'bgFar',v3Hybrid:true}),
-    bgMid:(gg,cCam)=>BS.SceneEnvironment(gg,W,H,T,{preset:'bedroomNight',layer:'bgMid',v3Hybrid:true,cam:cCam}),
-    actors:(gg)=>{
-      if(moonOpts) B.moon(gg,Object.assign({x:690,y:470,scale:1.0,t:T,fps:FPS,open:V.narratorOpen,viseme:V.narratorViseme,activeSpeaker:V.activeSpeaker,eyeStyle:B.EYE_EXPRESSIONS.SKEPTICAL,lookX:-0.65,lookY:0.3,prop:'pointer'},moonOpts));
-      B.bugui(gg,Object.assign({x:400,y:1245,scale:1.48,t:T,fps:FPS,open:V.buguiOpen,viseme:V.buguiViseme,activeSpeaker:V.activeSpeaker,outfit:'casual',turn:0.2,lookX:0.55,lookY:-0.2},buguiOpts));
-    },
-    fgProps:(gg)=>BS.SceneEnvironment(gg,W,H,T,{preset:'bedroomNight',layer:'fgProps'}),
-    foregroundFX:(gg)=>BS.SceneEnvironment(gg,W,H,T,{preset:'bedroomNight',layer:'foregroundFX'})
+
+function drawPressureHud(g, T) {
+  const val = pressureAt(T);
+  DS.organicGauge(g, 200, 342, M.clamp(val / 20, 0.04, 1), T, {
+    r: 88, label: 'PRESSÃO', valText: `${Math.round(val)}×`
   });
 }
-function interior(g,T,focusLabel){
-  const V=B.voiceState(T,FPS);
-  BS.SceneEnvironment(g,W,H,T,{preset:'bodyInterior',layer:'bgFar'});
-  BS.SceneEnvironment(g,W,H,T,{preset:'bodyInterior',layer:'bgMid'});
-  const pts=[[110,760],[340,560],[610,800],[880,580]];
-  BS.science.organicVessel(g,pts,44,T,{bpm:150,pulseAmp:0.22,color:'#e11d48',wallColor:'#fda4af'});
-  BS.science.particleFlow(g,pts,T,{count:20,speed:1.15,color:'#fbbf24',glowColor:'#fef08a',radius:16});
-  BS.science.bpmOrganPulse(g,400,980,128,165,T,{color:'#ef4444',rimColor:'#fca5a5'});
-  B.moon(g,{x:700,y:470,scale:0.96,t:T,fps:FPS,open:V.narratorOpen,viseme:V.narratorViseme,activeSpeaker:V.activeSpeaker,eyeStyle:B.EYE_EXPRESSIONS.FOCUSED,lookX:-0.6,lookY:0.32,prop:'pointer',laserTarget:[400,980]});
-  if(focusLabel) DS.focusBadge(g,620,1160,focusLabel,{bg:'#1e1024',accent:'#ef4444',size:34,maxWords:3,T,t0:T-0.4});
-  BS.SceneEnvironment(g,W,H,T,{preset:'bodyInterior',layer:'foregroundFX'});
+
+function drawBadge(g, T, text, t0, bg = '#0f172a', accent = '#38bdf8') {
+  DS.focusBadge(g, 645, 292, text, {
+    size: 30, padX: 22, padY: 12, maxWords: 3, maxWidth: 420,
+    bg, accent, T, t0
+  });
 }
-Film.scene(0,1.68,(g,t,c)=>{ bedroom(g,c.T,'closeup',{state:'flushed',damageLevel:1.4,mood:'smug',action:'pinch_nose_blow',careta:'cheek_explosion'},null); },'gancho-espirro');
-Film.scene(1.68,4.40,(g,t,c)=>{ bedroom(g,c.T,'medium',{x:380+Math.sin(t*4.2)*38,state:'sweating',damageLevel:2.0,mood:'confident',action:'pinch_nose_blow'},{}); },'lua-entra');
-Film.scene(4.40,7.15,(g,t,c)=>{
-  const T=c.T,V=B.voiceState(T,FPS);
-  DS.splitScreenVS(g,W,H,T,{orientation:'horizontal',splitRatio:0.47,tilt:34,t0:4.40,leftTag:'SEGURANDO',leftTagX:650,leftTagY:274,rightTag:'POR DENTRO',
-    leftDraw:(gg,info)=>{ const floorTop=Math.round(info.splitY-46);
-      gg.save(); gg.translate(0,floorTop-1295); BS.SceneEnvironment(gg,W,H,T,{preset:'bedroomNight',layer:'bgMid'}); gg.restore();
-      B.bugui(gg,{x:470+Math.sin(t*4)*26,y:floorTop-6,scale:1.14,t:T,fps:FPS,open:V.buguiOpen,viseme:V.buguiViseme,activeSpeaker:V.activeSpeaker,outfit:'casual',state:'flushed',damageLevel:2.6,mood:'pain',action:'pinch_nose_blow',turn:0.15,lookX:0.4,lookY:-0.1});
+
+function drawOval(g, x, y, rx, ry, fill, stroke, lw = 3) {
+  g.save();
+  g.beginPath();
+  g.ellipse(x, y, Math.max(0.5, rx), Math.max(0.5, ry), 0, 0, Math.PI * 2);
+  if (fill) { g.fillStyle = fill; g.fill(); }
+  if (stroke) { g.strokeStyle = stroke; g.lineWidth = lw; g.stroke(); }
+  g.restore();
+}
+
+// Quarto bagunçado pós-espirro (chão + papéis caídos + caneca tombada)
+function drawBedroomMessOverlay(g, t, aftermathAmt = 1.0) {
+  g.save();
+  g.globalAlpha = M.clamp(aftermathAmt, 0, 1);
+  // Papéis espalhados pelo chão em perspectiva
+  const spots = [[190, 1230, -0.3], [310, 1270, 0.4], [610, 1245, -0.2], [750, 1280, 0.55], [470, 1290, 0.18]];
+  spots.forEach(([px, py, rot], idx) => {
+    g.save();
+    g.translate(px + Math.sin(t * 1.4 + idx) * 2, py);
+    g.rotate(rot);
+    D.rr(g, -34, -22, 68, 44, 4, '#f8fafc', '#1e293b', 4);
+    D.line(g, -20, -6, 18, -6, '#94a3b8', 3);
+    D.line(g, -20, 6, 12, 6, '#94a3b8', 3);
+    g.restore();
+  });
+  // Caneca azul caída derramando poça no piso
+  g.save();
+  g.translate(710, 1228);
+  drawOval(g, -55, 38, 86, 18, 'rgba(56, 189, 248, 0.55)', '#0369a1', 3);
+  g.rotate(1.15);
+  D.rr(g, -26, -34, 52, 68, 8, '#2563eb', '#090c1d', 5);
+  drawOval(g, 0, -34, 24, 9, '#1e3a8a', '#090c1d', 4);
+  g.restore();
+  g.restore();
+}
+
+// Diagrama sagital anatômico realista (nariz travado -> garganta -> tuba auditiva -> tímpano)
+function drawSagittalSneezeAnatomy(g, cx, cy, T, phase = 'reroute', pressure01 = 0.7) {
+  const pulse = 0.5 + 0.5 * Math.sin(T * (10 + pressure01 * 14));
+  const shake = pressure01 > 0.75 ? Math.sin(T * 46) * 4 : 0;
+  const x0 = cx + shake, y0 = cy;
+
+  g.save();
+  D.glow(g, x0, y0, 340, phase === 'timpano' ? '#ef4444' : '#38bdf8', 0.25 + pulse * 0.12);
+
+  // Silhueta lateral de crânio com óculos sutis (Bugui Raio-X)
+  g.fillStyle = 'rgba(12, 26, 56, 0.74)';
+  g.strokeStyle = '#38bdf8';
+  g.lineWidth = 6;
+  g.beginPath();
+  g.moveTo(x0 - 115, y0 + 245);
+  g.quadraticCurveTo(x0 - 175, y0 + 80, x0 - 165, y0 - 70);
+  g.bezierCurveTo(x0 - 155, y0 - 220, x0 + 80, y0 - 255, x0 + 175, y0 - 130);
+  g.lineTo(x0 + 215, y0 - 52); // nariz
+  g.lineTo(x0 + 182, y0 - 30);
+  g.lineTo(x0 + 190, y0 + 18); // boca
+  g.quadraticCurveTo(x0 + 165, y0 + 95, x0 + 95, y0 + 110);
+  g.lineTo(x0 + 80, y0 + 245);
+  g.closePath();
+  g.fill();
+  g.stroke();
+
+  // Silhueta sutil dos óculos no perfil
+  D.circle(g, x0 + 122, y0 - 82, 34, 'rgba(56, 189, 248, 0.14)', '#7dd3fc', 3.5);
+
+  // Traqueia / Garganta -> Faringe -> Cavidade nasal -> Tuba Auditiva -> Tímpano
+  const throatPts = [[x0 - 18, y0 + 235], [x0 - 10, y0 + 125], [x0 + 15, y0 + 20], [x0 + 55, y0 - 55]];
+  const nosePts   = [[x0 + 48, y0 - 48], [x0 + 105, y0 - 52], [x0 + 155, y0 - 48], [x0 + 195, y0 - 44]];
+  const earPts    = [[x0 + 22, y0 - 25], [x0 - 30, y0 - 38], [x0 - 75, y0 - 48], [x0 - 108, y0 - 50]];
+
+  const mainCol = pressure01 > 0.6 ? '#ef4444' : '#f97316';
+  const wallCol = pressure01 > 0.6 ? '#fca5a5' : '#fed7aa';
+
+  BS.science.organicVessel(g, throatPts, 28 + pressure01 * 10, T, { bpm: 145, pulseAmp: 0.22, color: mainCol, wallColor: wallCol });
+  BS.science.organicVessel(g, nosePts, 18, T, { bpm: 130, pulseAmp: 0.12, color: '#f97316', wallColor: '#fdba74' });
+  BS.science.organicVessel(g, earPts, 16 + pressure01 * 8, T, { bpm: 160, pulseAmp: 0.28, color: '#ef4444', wallColor: '#fecaca' });
+
+  // Partículas rápidas de ar subindo da garganta, batendo no nariz fechado e desviando pro ouvido!
+  BS.science.particleFlow(g, throatPts, T, { count: 10, speed: 1.25, color: '#fde047', glowColor: '#fef08a', radius: 12 });
+  BS.science.particleFlow(g, earPts, T, { count: 9, speed: 1.4, color: '#fb7185', glowColor: '#fecdd3', radius: 11 });
+
+  // Bloqueio X vermelho na ponta do nariz
+  const bx = x0 + 204, by = y0 - 42;
+  D.circle(g, bx, by, 24, '#7f1d1d', '#ef4444', 5);
+  D.line(g, bx - 10, by - 10, bx + 10, by + 10, '#ffffff', 6);
+  D.line(g, bx + 10, by - 10, bx - 10, by + 10, '#ffffff', 6);
+
+  // Tímpano estufando e pulsando no ouvido interno
+  const ex = x0 - 112, ey = y0 - 50;
+  for (let r = 1; r <= 3; r++) {
+    const rp = (T * 2.2 + r * 0.33) % 1;
+    D.circle(g, ex, ey, 22 + rp * 72, null, `rgba(239, 68, 68, ${0.85 * (1 - rp)})`, 4);
+  }
+  D.circle(g, ex, ey, 26 + pulse * 10, '#ef4444', '#fef08a', 5);
+
+  // Fissura piscando na parede da garganta na fase de dano
+  if (phase === 'throat' || phase === 'timpano') {
+    const gx = x0 - 12, gy = y0 + 95;
+    D.glow(g, gx, gy, 88, '#ef4444', 0.45 + pulse * 0.3);
+    g.strokeStyle = '#fef08a';
+    g.lineWidth = 6;
+    g.beginPath();
+    g.moveTo(gx - 22, gy - 18); g.lineTo(gx + 6, gy - 2);
+    g.lineTo(gx - 8, gy + 16); g.lineTo(gx + 20, gy + 30);
+    g.stroke();
+  }
+
+  // Etiquetas limpas sem colisão
+  D.rr(g, ex - 64, ey - 96, 148, 36, 10, '#7f1d1d', '#ef4444', 3.5);
+  D.text(g, 'TÍMPANO', ex + 10, ey - 78, { size: 22, weight: 900, family: D.FONT.display, fill: '#fef08a', align: 'center', base: 'middle' });
+
+  D.rr(g, x0 - 92, y0 + 168, 184, 38, 10, '#0c4a6e', '#38bdf8', 3.5);
+  D.text(g, 'GARGANTA', x0, y0 + 187, { size: 22, weight: 900, family: D.FONT.display, fill: '#e0f2fe', align: 'center', base: 'middle' });
+
+  g.restore();
+}
+
+// Cenário macro exclusivo do Tímpano abaulando no pico 20x (14.32..17.20)
+function drawTympanumMacro(g, cx, cy, t, T) {
+  const pulse = 0.5 + 0.5 * Math.sin(T * 26);
+  const bulge = Math.sin(T * 18) * 18 + 26;
+  const x = cx + Math.sin(T * 42) * 5, y = cy;
+  g.save();
+  // Ondas de choque do canal auditivo vindo da esquerda
+  for (let i = 0; i < 6; i++) {
+    const u = ((T * 1.35 + i / 6) % 1);
+    const wx = x - 340 + u * 310;
+    const wy = y + Math.sin(u * 8 + T * 8) * 18;
+    D.circle(g, wx, wy, 14 + u * 8, i % 2 ? '#ef4444' : '#fbbf24', '#fef08a', 2.5);
+  }
+  // Anel externo e membrana translúcida do tímpano esticada no limite
+  D.glow(g, x, y, 290, '#ef4444', 0.4 + pulse * 0.25);
+  drawOval(g, x, y, 165, 220, 'rgba(244, 63, 94, 0.22)', '#fda4af', 12);
+  g.fillStyle = 'rgba(251, 113, 133, 0.42)';
+  g.strokeStyle = '#fef08a';
+  g.lineWidth = 7;
+  g.beginPath();
+  g.moveTo(x, y - 205);
+  g.bezierCurveTo(x + 140 + bulge, y - 120, x + 155 + bulge * 1.4, y + 120, x, y + 205);
+  g.bezierCurveTo(x - 110, y + 120, x - 110, y - 120, x, y - 205);
+  g.fill();
+  g.stroke();
+
+  // Raio/stress na membrana
+  for (let k = -2; k <= 2; k++) {
+    D.line(g, x - 20, y + k * 42, x + 95 + bulge * 0.8, y + k * 56, `rgba(254, 240, 138, ${0.45 + pulse * 0.45})`, 4.5);
+  }
+  // Etiqueta única centralizada abaixo da membrana
+  D.rr(g, x - 140, y + 235, 280, 44, 12, '#7f1d1d', '#ef4444', 4);
+  D.text(g, 'TÍMPANO NO LIMITE!', x, y + 257, { size: 22, weight: 900, family: D.FONT.display, fill: '#fef08a', align: 'center', base: 'middle' });
+  g.restore();
+}
+
+// Corações partindo na cena do crush (23.22..24.85)
+function drawBrokenHearts(g, cx, cy, T) {
+  for (let i = 0; i < 6; i++) {
+    const p = ((T * 0.55 + i / 6) % 1);
+    const hx = cx + (i % 2 ? -1 : 1) * (155 + i * 32) + Math.sin(T * 3 + i) * 16;
+    const hy = cy - 110 - p * 260;
+    const a = (1 - p) * 0.88;
+    g.save();
+    g.translate(hx, hy);
+    g.rotate(Math.sin(T * 4 + i) * 0.25);
+    g.globalAlpha = a;
+    g.fillStyle = '#f43f5e';
+    g.strokeStyle = '#090c1d';
+    g.lineWidth = 4;
+    g.beginPath();
+    g.moveTo(0, 14);
+    g.bezierCurveTo(-24, -6, -24, -26, -8, -26);
+    g.bezierCurveTo(0, -26, 0, -14, 0, -14);
+    g.bezierCurveTo(0, -14, 0, -26, 8, -26);
+    g.bezierCurveTo(24, -26, 24, -6, 0, 14);
+    g.fill();
+    g.stroke();
+    g.restore();
+  }
+}
+
+// =========================================================================
+// CENA 0 (0.00 -> 1.72): GANCHO MEGA-CLOSE CARETA -> LOW-HERO ORGULHOSO
+// =========================================================================
+Film.scene(0, 1.72, (g, t, c) => {
+  const T = c.T;
+  const V = B.voiceState(T, FPS);
+  const proud = T >= 0.86;
+
+  const cam = CameraRig.evaluate(t, c.dur, proud ? {
+    preset: 'lowHero',
+    dollyArc: { fromX: 475, toX: 432, fromY: 880, toY: 846, fromZoom: 1.34, toZoom: 1.54, arcY: -14, rotFrom: 0.02, rotTo: -0.028, dur: 0.86 },
+    trauma: 0.14, traumaStart: 0.86
+  } : {
+    preset: 'megaCloseCareta',
+    dollyArc: { fromX: 475, toX: 465, fromY: 835, toY: 850, fromZoom: 1.98, toZoom: 1.84, arcY: 10, rotFrom: -0.025, rotTo: 0.018, dur: 0.86 },
+    trauma: 0.48, traumaStart: 0.02
+  }, W, H);
+
+  const act = B.choreo(t, [
+    { t: 0.00, x: 475, y: 1350, scale: 1.88, turn: 0.10, lean: 0.06, lookX: 0.05, lookY: -0.18 },
+    { t: 0.86, x: 445, y: 1285, scale: 1.66, turn: 0.24, lean: -0.06, lookX: 0.45, lookY: -0.24 },
+    { t: 1.72, x: 428, y: 1265, scale: 1.56, turn: 0.34, lean: -0.02, lookX: 0.62, lookY: -0.18 }
+  ]);
+
+  CameraRig.render(g, W, H, cam, {
+    bgSky: (gg) => BS.SceneEnvironment(gg, W, H, T, { preset: 'bedroomNight', layer: 'bgSky' }),
+    bgFar: (gg) => {
+      BS.SceneEnvironment(gg, W, H, T, { preset: 'bedroomNight', layer: 'bgFar', v3Hybrid: true });
+      DS.comicActionLines(gg, W, H, T, act.x, act.y - 340, { color: proud ? '#facc15' : '#22d3ee', alpha: proud ? 0.30 : 0.52 });
     },
-    rightDraw:(gg,info)=>{ const pts=[[85,info.centerY+40],[310,info.centerY-90],[585,info.centerY+90],[875,info.centerY-30]];
-      BS.SceneEnvironment(gg,W,H,T,{preset:'bodyInterior',layer:'bgFar'});
-      BS.science.organicVessel(gg,pts,40,T,{bpm:150,pulseAmp:0.2,color:'#e11d48',wallColor:'#fda4af'});
-      BS.science.particleFlow(gg,pts,T,{count:18,speed:1.0,color:'#fbbf24',glowColor:'#fef08a',radius:15});
-      B.moon(gg,{x:700,y:info.centerY+4,scale:0.9,t:T,fps:FPS,open:V.narratorOpen,viseme:V.narratorViseme,activeSpeaker:V.activeSpeaker,eyeStyle:B.EYE_EXPRESSIONS.FOCUSED,lookX:-0.58,lookY:0.22,prop:'glasses'});
-    }});
-},'split-pressao');
-Film.scene(7.15,9.40,(g,t,c)=>{ bedroom(g,c.T,'medium',{x:400+Math.sin(t*6)*34,state:'sweating',damageLevel:3.0,mood:'confident',action:'pinch_nose_blow'},{}); },'sob-controle');
-Film.scene(9.40,12.10,(g,t,c)=>{ interior(g,c.T,'PRESSÃO SOBE'); },'zoomdive-pressao');
-Film.scene(12.10,14.70,(g,t,c)=>{
-  CameraRig.bulletTime(g,W,H,c.T,12.10,14.30,{focusX:420,focusY:900,
-    drawWorld:(gg,tW)=>interior(gg,tW,'TÍMPANO'),
-    drawAnalyst:(gg)=>{ const V=B.voiceState(c.T,FPS);
-      B.moon(gg,{x:710,y:480,scale:1.0,t:c.T,fps:FPS,open:V.narratorOpen,viseme:V.narratorViseme,activeSpeaker:V.activeSpeaker,eyeStyle:B.EYE_EXPRESSIONS.FOCUSED,lookX:-0.7,lookY:0.34,prop:'pointer',laserTarget:[400,980]});
-      DS.focusBadge(gg,650,650,'TÍMPANO EM ALERTA',{bg:'#1e1024',accent:'#ef4444',size:30,maxWords:3,T:c.T,t0:12.10});
-    }});
-},'bullet-timpano');
-Film.scene(14.70,17.20,(g,t,c)=>{ interior(g,c.T,'GARGANTA'); },'dano-interno');
-Film.scene(17.20,19.55,(g,t,c)=>{ bedroom(g,c.T,'dutchPanic',{x:400+Math.sin(t*9)*20,state:'flushed',damageLevel:4.6,mood:'shock',action:'flail_panic',careta:'jaw_drop_shock'},{}); },'choque');
-Film.scene(19.55,21.35,(g,t,c)=>{
-  bedroom(g,c.T,'wide',{x:430,state:'sweating',damageLevel:4.8,mood:'shock',action:'flail_panic'},null);
-  DS.comicActionLines(g,W,H,c.T,430,760,{color:'#fef08a',alpha:0.65});
-  // papéis e gotas voando em código
-  for(let i=0;i<26;i++){
-    const u=((t*0.85+i/26)%1), x=430+Math.cos(i*2.4)*620*u, y=760+Math.sin(i*2.4)*430*u-180*u*u;
-    g.save(); g.translate(x,y); g.rotate(t*7+i);
-    g.fillStyle=i%3?'#fff7e9':'#38bdf8'; g.strokeStyle='#1d1b2e'; g.lineWidth=4;
-    if(i%3) g.fillRect(-42,-28,84,56); else { g.beginPath(); g.arc(0,0,17,0,6.29); g.fill(); }
-    g.stroke(); g.restore();
+    bgMid: (gg, cCam) => BS.SceneEnvironment(gg, W, H, T, { preset: 'bedroomNight', layer: 'bgMid', v3Hybrid: true, cam: cCam }),
+    actors: (gg) => {
+      B.bugui(gg, {
+        x: act.x, y: act.y, scale: act.scale, t: T, fps: FPS,
+        open: V.buguiOpen, viseme: V.buguiViseme, activeSpeaker: V.activeSpeaker,
+        allowBleed: !proud,
+        outfit: 'casual', state: 'flushed', damageLevel: proud ? 1.2 : 2.1,
+        careta: proud ? 'hubris_king' : 'cheek_explosion',
+        action: proud ? 'puff_chest' : 'pinch_nose_blow',
+        squashImpulseT: 0.02, squashImpulseStrength: -0.16,
+        turn: act.turn, lean: act.lean, lookX: act.lookX, lookY: act.lookY,
+        headFollowX: act.headFollowX, headFollowY: act.headFollowY, hairFollowRot: act.hairFollowRot
+      });
+    },
+    fgProps: (gg) => BS.SceneEnvironment(gg, W, H, T, { preset: 'bedroomNight', layer: 'fgProps' }),
+    foregroundFX: (gg) => BS.SceneEnvironment(gg, W, H, T, { preset: 'bedroomNight', layer: 'foregroundFX' })
+  });
+
+  if (T < 0.09) B.animeImpactFrame(g, W, H, 475, 780, 0.72, '#22d3ee');
+  drawBadge(g, T, proud ? 'NEM SAIU!' : 'SEGURA O AR!', proud ? 0.86 : 0.02, '#0c4a6e', proud ? '#ffd23f' : '#38bdf8');
+}, 'gancho-espirro-v2');
+
+// =========================================================================
+// CENA 1 (1.72 -> 4.45): LUA ENTRA EM DOLLY ARC + VAPOR NAS ORELHAS (PANELA!)
+// =========================================================================
+Film.scene(1.72, 4.45, (g, t, c) => {
+  const T = c.T;
+  const V = B.voiceState(T, FPS);
+  const snapPhase = T >= 3.12;
+
+  const cam = CameraRig.evaluate(t, c.dur, snapPhase ? {
+    preset: 'comicSnap',
+    dollyArc: { fromX: 420, toX: 448, fromY: 845, toY: 822, fromZoom: 1.68, toZoom: 1.84, arcY: -14, rotFrom: 0.022, rotTo: -0.024, dur: 1.33 },
+    trauma: 0.42, traumaStart: 1.40
+  } : {
+    preset: 'medium',
+    dollyArc: { fromX: 540, toX: 430, fromY: 855, toY: 825, fromZoom: 1.14, toZoom: 1.38, arcY: -24, rotFrom: -0.02, rotTo: 0.026, dur: 1.40 },
+    dofBlur: 2.0, fgBlur: 2.6
+  }, W, H);
+
+  const act = B.choreo(t, [
+    { t: 0.00, x: 380, y: 1285, scale: 1.66, turn: 0.22, lean: 0.05, lookX: 0.62, lookY: -0.26 },
+    { t: 1.40, x: 405, y: 1320, scale: 1.78, turn: 0.14, lean: -0.06, lookX: 0.45, lookY: -0.30 },
+    { t: 2.73, x: 420, y: 1335, scale: 1.84, turn: 0.08, lean: -0.10, lookX: 0.36, lookY: -0.34 }
+  ]);
+
+  CameraRig.render(g, W, H, cam, {
+    bgSky: (gg) => BS.SceneEnvironment(gg, W, H, T, { preset: 'bedroomNight', layer: 'bgSky' }),
+    bgFar: (gg) => {
+      BS.SceneEnvironment(gg, W, H, T, { preset: 'bedroomNight', layer: 'bgFar', v3Hybrid: true });
+      if (snapPhase) DS.comicActionLines(gg, W, H, T, act.x, act.y - 310, { color: '#fb923c', alpha: 0.48 });
+    },
+    bgMid: (gg, cCam) => BS.SceneEnvironment(gg, W, H, T, { preset: 'bedroomNight', layer: 'bgMid', v3Hybrid: true, cam: cCam }),
+    actors: (gg) => {
+      B.moon(gg, {
+        x: snapPhase ? 715 : 685, y: snapPhase ? 465 : 445, scale: snapPhase ? 0.98 : 1.12,
+        t: T, fps: FPS, open: V.narratorOpen, viseme: V.narratorViseme, activeSpeaker: V.activeSpeaker,
+        careta: 'smug_roast', lookX: -0.66, lookY: 0.30, prop: 'pointer', laserTarget: [act.x + 10, act.y - 320]
+      });
+      B.bugui(gg, {
+        x: act.x, y: act.y, scale: act.scale, t: T, fps: FPS,
+        open: V.buguiOpen, viseme: V.buguiViseme, activeSpeaker: V.activeSpeaker,
+        allowBleed: snapPhase,
+        outfit: 'casual', state: 'flushed', damageLevel: snapPhase ? 2.6 : 1.8,
+        careta: snapPhase ? 'rage_stubborn' : 'cheek_explosion',
+        earSteam: true, veinPop: true,
+        action: snapPhase ? 'wring' : 'pinch_nose_blow',
+        turn: act.turn, lean: act.lean, lookX: act.lookX, lookY: act.lookY,
+        headFollowX: act.headFollowX, headFollowY: act.headFollowY, hairFollowRot: act.hairFollowRot
+      });
+    },
+    fgProps: (gg) => BS.SceneEnvironment(gg, W, H, T, { preset: 'bedroomNight', layer: 'fgProps' }),
+    foregroundFX: (gg) => BS.SceneEnvironment(gg, W, H, T, { preset: 'bedroomNight', layer: 'foregroundFX' })
+  });
+
+  if (snapPhase) {
+    DS.stampVerdict(g, W, H, T, 3.12, 'PANELA!', { x: 645, y: 318, size: 48, color: '#ea580c', bg: '#fef08a', rot: -0.09 });
+  } else {
+    drawBadge(g, T, 'PANELA DE PRESSÃO', 1.78, '#7c2d12', '#fb923c');
   }
-  DS.focusBadge(g,720,430,'ATCHIM!!',{bg:'#ef4444',accent:'#ffd23f',size:64,maxWords:1,T:c.T,t0:19.55});
-},'espirro-gigante');
-Film.scene(21.35,23.20,(g,t,c)=>{ bedroom(g,c.T,'medium',{x:390+Math.sin(t*5)*36,state:'sweating',damageLevel:4.9,mood:'pain',action:'neck_hold'},{}); },'pos-espirro');
-Film.scene(23.20,26.35,(g,t,c)=>{ bedroom(g,c.T,'closeup',{x:410+Math.sin(t*4.6)*36,state:'flushed',damageLevel:5.0,mood:'pain',action:'point_argue',careta:'rage_stubborn'},{}); },'crush');
-Film.scene(26.35,DUR,(g,t,c)=>{
-  bedroom(g,c.T,'closeup',{state:'flushed',damageLevel:1.4,mood:'smug',action:'pinch_nose_blow',careta:'cheek_explosion'},null);
-  B.longV2.loopBridge(g,W,H,c.T,26.35,{tEnd:DUR,text:'SEGURA OU SOLTA?',accent:'#38bdf8'});
-},'loop');
-Film.overlay(0,DUR,(g,T)=>{
-  const V=B.voiceState(T,FPS);
+}, 'lua-panela-pressao');
+
+// =========================================================================
+// CENA 2 (4.45 -> 7.12): SPLIT HORIZONTAL REDESENHADO (BUGUI LIVRE + ANATOMIA SAGITAL)
+// =========================================================================
+Film.scene(4.45, 7.12, (g, t, c) => {
+  const T = c.T, V = B.voiceState(T, FPS);
+  DS.splitScreenVS(g, W, H, T, {
+    orientation: 'horizontal', splitRatio: 0.45, tilt: 30, t0: 4.45,
+    leftTag: 'SEGURANDO', leftTagX: 735, leftTagY: 256,
+    rightTag: 'OUTRA SAÍDA',
+    leftDraw: (gg, info) => {
+      const floorTop = Math.round(info.splitY - 20);
+      const lZoom = 1 + (t / c.dur) * 0.05 + Math.sin(t * 4.4) * 0.015;
+      const lPanX = Math.sin(t * 3.2) * 20;
+      const lPanY = Math.cos(t * 2.5) * 12;
+      gg.save();
+      gg.translate(450 + lPanX, floorTop * 0.55 + lPanY);
+      gg.scale(lZoom, lZoom);
+      gg.translate(-450, -floorTop * 0.55);
+      gg.save();
+      gg.translate(0, floorTop - 1295);
+      BS.SceneEnvironment(gg, W, H, T, { preset: 'bedroomNight', layer: 'bgMid', v3Hybrid: true });
+      gg.restore();
+      DS.comicActionLines(gg, W, Math.max(500, info.splitY), T, 405, floorTop - 210, { color: '#fb7185', alpha: 0.44 });
+      gg.restore();
+      // Bugui posicionado no centro-esquerdo livre (abaixo da tag SEGURANDO e à direita do gauge)
+      B.bugui(gg, {
+        x: 405 + Math.sin(t * 5.2) * 28, y: floorTop - 4 + Math.cos(t * 6.0) * 5,
+        scale: 1.04 + Math.sin(t * 4.8) * 0.04, t: T, fps: FPS,
+        open: V.buguiOpen, viseme: V.buguiViseme, activeSpeaker: V.activeSpeaker,
+        outfit: 'casual', state: 'flushed', damageLevel: 2.7 + (t / c.dur) * 0.6,
+        careta: 'cheek_explosion', action: 'pinch_nose_blow',
+        turn: -0.14 + Math.sin(t * 4.0) * 0.08, lean: 0.06 + Math.cos(t * 5.0) * 0.04,
+        lookX: -0.20 + Math.sin(t * 3.0) * 0.14, lookY: -0.15
+      });
+    },
+    rightDraw: (gg, info) => {
+      const rZoom = 1 + (t / c.dur) * 0.06 + Math.sin(t * 3.1) * 0.018;
+      const rPanX = Math.cos(t * 2.8) * 18;
+      const rPanY = Math.sin(t * 3.6) * 12;
+      gg.save();
+      gg.translate(W * 0.5 + rPanX, info.centerY + rPanY);
+      gg.scale(rZoom, rZoom);
+      gg.translate(-W * 0.5, -info.centerY);
+      BS.SceneEnvironment(gg, W, H, T, { preset: 'bodyInterior', layer: 'bgFar' });
+      DS.doomLines(gg, W, H, T, 395, info.centerY + 18, { color: '#f97316', alpha: 0.36 });
+      drawSagittalSneezeAnatomy(gg, 395, info.centerY + 18, T, 'reroute', 0.45 + (t / c.dur) * 0.25);
+      gg.restore();
+      B.moon(gg, {
+        x: 735 + Math.sin(t * 2.4) * 14, y: info.centerY - 35 + Math.cos(t * 2.9) * 12,
+        scale: 0.94, t: T, fps: FPS,
+        open: V.narratorOpen, viseme: V.narratorViseme, activeSpeaker: V.activeSpeaker,
+        careta: 'smug_roast', lookX: -0.72, lookY: 0.25,
+        prop: 'pointer', laserTarget: [395 + rPanX, info.centerY - 30 + rPanY]
+      });
+    }
+  });
+}, 'split-anatomia-v2');
+
+// =========================================================================
+// CENA 3 (7.12 -> 9.42): BUGUI ACHANDO FÁCIL (WALK + SHRUG -> INCHA DO NADA!)
+// =========================================================================
+Film.scene(7.12, 9.42, (g, t, c) => {
+  const T = c.T, V = B.voiceState(T, FPS);
+  const panicCut = T >= 8.24;
+
+  const cam = CameraRig.evaluate(t, c.dur, panicCut ? {
+    preset: 'closeup',
+    dollyArc: { fromX: 455, toX: 482, fromY: 830, toY: 808, fromZoom: 1.56, toZoom: 1.76, arcY: -12, rotFrom: -0.02, rotTo: 0.024, dur: 1.18 },
+    trauma: 0.34, traumaStart: 1.12
+  } : {
+    preset: 'medium',
+    dollyArc: { fromX: 430, toX: 495, fromY: 865, toY: 840, fromZoom: 1.12, toZoom: 1.26, arcY: -18, rotFrom: -0.018, rotTo: 0.02, dur: 1.12 }
+  }, W, H);
+
+  const act = B.choreo(t, [
+    { t: 0.00, x: 350, y: 1280, scale: 1.64, turn: 0.22, lean: -0.04, lookX: 0.55, lookY: -0.22 },
+    { t: 1.12, x: 465, y: 1320, scale: 1.78, turn: -0.10, lean: 0.08, lookX: 0.12, lookY: -0.15 },
+    { t: 2.30, x: 485, y: 1335, scale: 1.88, turn: -0.18, lean: 0.12, lookX: 0.04, lookY: -0.20 }
+  ]);
+
+  CameraRig.render(g, W, H, cam, {
+    bgSky: (gg) => BS.SceneEnvironment(gg, W, H, T, { preset: 'bedroomNight', layer: 'bgSky' }),
+    bgFar: (gg) => BS.SceneEnvironment(gg, W, H, T, { preset: 'bedroomNight', layer: 'bgFar', v3Hybrid: true }),
+    bgMid: (gg, cCam) => BS.SceneEnvironment(gg, W, H, T, { preset: 'bedroomNight', layer: 'bgMid', v3Hybrid: true, cam: cCam }),
+    actors: (gg) => {
+      B.moon(gg, {
+        x: panicCut ? 715 : 680, y: panicCut ? 430 : 455, scale: 1.06, t: T, fps: FPS,
+        open: V.narratorOpen, viseme: V.narratorViseme, activeSpeaker: V.activeSpeaker,
+        careta: 'smug_roast', lookX: -0.62, lookY: 0.32
+      });
+      B.bugui(gg, {
+        x: act.x, y: act.y, scale: act.scale, t: T, fps: FPS,
+        open: V.buguiOpen, viseme: V.buguiViseme, activeSpeaker: V.activeSpeaker,
+        allowBleed: panicCut,
+        outfit: 'casual', state: panicCut ? 'sweating' : 'normal', damageLevel: panicCut ? 3.2 : 1.4,
+        careta: panicCut ? 'cheek_explosion' : 'smug_chad',
+        action: panicCut ? 'pinch_nose_blow' : (t < 0.55 ? 'walk' : 'shrug_smug'),
+        turn: act.turn, lean: act.lean, lookX: act.lookX, lookY: act.lookY,
+        headFollowX: act.headFollowX, headFollowY: act.headFollowY, hairFollowRot: act.hairFollowRot
+      });
+    },
+    fgProps: (gg) => BS.SceneEnvironment(gg, W, H, T, { preset: 'bedroomNight', layer: 'fgProps' }),
+    foregroundFX: (gg) => BS.SceneEnvironment(gg, W, H, T, { preset: 'bedroomNight', layer: 'foregroundFX' })
+  });
+
+  drawBadge(g, T, panicCut ? 'SEGURA MESMO?!' : 'TÁ TRANQUILO!', panicCut ? 8.24 : 7.15, '#0f172a', panicCut ? '#fb923c' : '#10b981');
+}, 'bugui-falso-controle');
+
+// =========================================================================
+// CENA 4 (9.42 -> 12.10): ZOOMDIVE NA ANATOMIA SAGITAL — PRESSÃO SOBE 20x!
+// =========================================================================
+Film.scene(9.42, 12.10, (g, t, c) => {
+  const T = c.T, V = B.voiceState(T, FPS);
+  const peak20 = T >= 11.40;
+  const p = M.clamp(t / Math.max(0.4, c.dur));
+
+  const cam = CameraRig.evaluate(t, c.dur, {
+    preset: 'medium',
+    dollyArc: { fromX: 430, toX: 505, fromY: 855, toY: 805, fromZoom: 1.06, toZoom: 1.32, arcY: -22, rotFrom: -0.025, rotTo: 0.025, dur: c.dur },
+    trauma: peak20 ? 0.38 : 0,
+    traumaStart: 1.98
+  }, W, H);
+
+  CameraRig.render(g, W, H, cam, {
+    bgSky: (gg) => BS.SceneEnvironment(gg, W, H, T, { preset: 'brainNeural', layer: 'bgSky' }),
+    bgFar: (gg) => BS.SceneEnvironment(gg, W, H, T, { preset: 'brainNeural', layer: 'bgFar' }),
+    bgMid: (gg) => {
+      BS.SceneEnvironment(gg, W, H, T, { preset: 'brainNeural', layer: 'bgMid' });
+      drawSagittalSneezeAnatomy(gg, 455, 835, T, 'pressure', 0.45 + p * 0.55);
+    },
+    actors: (gg) => {
+      B.moon(gg, {
+        x: 725, y: 455, scale: 1.02, t: T, fps: FPS,
+        open: V.narratorOpen, viseme: V.narratorViseme, activeSpeaker: V.activeSpeaker,
+        careta: peak20 ? 'shock_moon' : 'deadpan', lookX: -0.68, lookY: 0.34,
+        prop: 'pointer', laserTarget: [350, 785]
+      });
+    },
+    fgProps: (gg) => BS.SceneEnvironment(gg, W, H, T, { preset: 'brainNeural', layer: 'fgProps' }),
+    foregroundFX: (gg) => BS.SceneEnvironment(gg, W, H, T, { preset: 'brainNeural', layer: 'foregroundFX' })
+  });
+
+  if (peak20) {
+    DS.stampVerdict(g, W, H, T, 11.40, '20× PRESSÃO!', { x: 635, y: 315, size: 42, color: '#ef4444', bg: '#fef08a', rot: -0.08 });
+  } else {
+    drawBadge(g, T, 'PRESSÃO DISPARA!', 9.48, '#3b0764', '#fbbf24');
+  }
+}, 'anatomia-pressao-20x');
+
+// =========================================================================
+// CENA 5 (12.10 -> 14.32): CRASH DOLLY NO RISCO DE RASGO DA GARGANTA (ZERO HOLD)
+// =========================================================================
+Film.scene(12.10, 14.32, (g, t, c) => {
+  const T = c.T, V = B.voiceState(T, FPS);
+  const stampHit = T >= 13.15;
+  const cam = CameraRig.evaluate(t, c.dur, {
+    preset: 'dutchPanic',
+    dollyArc: { fromX: 465, toX: 435, fromY: 855, toY: 810, fromZoom: 1.24, toZoom: 1.58, arcY: -18, rotFrom: -0.026, rotTo: 0.032, dur: c.dur },
+    tiltSign: -1,
+    trauma: stampHit ? 0.42 : 0.24,
+    traumaStart: stampHit ? 1.05 : 0.05
+  }, W, H);
+
+  CameraRig.render(g, W, H, cam, {
+    bgSky: (gg) => BS.SceneEnvironment(gg, W, H, T, { preset: 'bodyInterior', layer: 'bgSky' }),
+    bgFar: (gg) => {
+      BS.SceneEnvironment(gg, W, H, T, { preset: 'bodyInterior', layer: 'bgFar' });
+      DS.doomLines(gg, W, H, T, 445, 920, { color: '#ef4444', alpha: 0.56 });
+    },
+    bgMid: (gg) => {
+      BS.SceneEnvironment(gg, W, H, T, { preset: 'bodyInterior', layer: 'bgMid' });
+      drawSagittalSneezeAnatomy(gg, 445, 835, T, 'throat', 1.0);
+    },
+    actors: (gg) => {
+      B.moon(gg, {
+        x: 575 - Math.sin(t * 2.5) * 14, y: 560 + Math.cos(t * 3.1) * 14,
+        scale: stampHit ? 0.88 : 0.94, t: T, fps: FPS,
+        open: V.narratorOpen, viseme: V.narratorViseme, activeSpeaker: V.activeSpeaker,
+        careta: 'shock_moon', monoclePop: true,
+        lookX: -0.68, lookY: 0.36, prop: 'pointer', laserTarget: [435, 925]
+      });
+    },
+    fgProps: (gg) => BS.SceneEnvironment(gg, W, H, T, { preset: 'bodyInterior', layer: 'fgProps' }),
+    foregroundFX: (gg) => BS.SceneEnvironment(gg, W, H, T, { preset: 'bodyInterior', layer: 'foregroundFX' })
+  });
+
+  if (stampHit) {
+    DS.stampVerdict(g, W, H, T, 13.15, 'RISCO REAL!', { x: 640, y: 315, size: 42, color: '#fef08a', bg: '#b91c1c', rot: -0.07 });
+  } else {
+    drawBadge(g, T, 'RASGA A GARGANTA!', 12.12, '#7f1d1d', '#ef4444');
+  }
+}, 'crash-dolly-garganta');
+
+// =========================================================================
+// CENA 6 (14.32 -> 17.20): CLOSE MACRO NA MEMBRANA DO TÍMPANO ABAULANDO!
+// =========================================================================
+Film.scene(14.32, 17.20, (g, t, c) => {
+  const T = c.T, V = B.voiceState(T, FPS);
+  const popHit = T >= 15.80;
+
+  const cam = CameraRig.evaluate(t, c.dur, popHit ? {
+    preset: 'dutchPanic', zoom: 1.36, tiltSign: -1, x: 495, y: 845,
+    trauma: 0.54, traumaStart: 1.48
+  } : {
+    preset: 'medium',
+    dollyArc: { fromX: 430, toX: 525, fromY: 855, toY: 830, fromZoom: 1.08, toZoom: 1.28, arcY: -20, rotFrom: -0.02, rotTo: 0.03, dur: 1.48 }
+  }, W, H);
+
+  CameraRig.render(g, W, H, cam, {
+    bgSky: (gg) => BS.SceneEnvironment(gg, W, H, T, { preset: 'palateTunnel', layer: 'bgSky' }),
+    bgFar: (gg) => BS.SceneEnvironment(gg, W, H, T, { preset: 'palateTunnel', layer: 'bgFar', chill: 0.15 }),
+    bgMid: (gg) => {
+      BS.SceneEnvironment(gg, W, H, T, { preset: 'palateTunnel', layer: 'bgMid', constrict: 0.15, dilate: 0.92, chill: 0.15 });
+      drawTympanumMacro(gg, 525, 845, t, T);
+    },
+    actors: (gg) => {
+      // Lua na esquerda inferior/média ou topo direito distante do tímpano para renovar composição!
+      B.moon(gg, {
+        x: 205, y: 690, scale: 1.00, t: T, fps: FPS,
+        open: V.narratorOpen, viseme: V.narratorViseme, activeSpeaker: V.activeSpeaker,
+        careta: popHit ? 'shock_moon' : 'deadpan', lookX: 0.72, lookY: 0.20,
+        prop: 'pointer', laserTarget: [515, 845]
+      });
+    },
+    fgProps: (gg) => BS.SceneEnvironment(gg, W, H, T, { preset: 'palateTunnel', layer: 'fgProps' }),
+    foregroundFX: (gg) => BS.SceneEnvironment(gg, W, H, T, { preset: 'palateTunnel', layer: 'foregroundFX', chill: 0.15 })
+  });
+
+  if (popHit) {
+    DS.comicCallout(g, 640, 345, 'PÁ!!', T, 15.80, { bg: '#fef08a', color: '#dc2626', size: 46 });
+  } else {
+    drawBadge(g, T, 'MACHUCA O TÍMPANO', 14.35, '#7f1d1d', '#f97316');
+  }
+}, 'macro-timpano-v2');
+
+// =========================================================================
+// CENA 7 (17.20 -> 19.55): PÂNICO EXTREMO -> EYE STRIP -> MEGA CLOSE "FERROU?!" + INSPIRAÇÃO
+// =========================================================================
+Film.scene(17.20, 19.55, (g, t, c) => {
+  const T = c.T, V = B.voiceState(T, FPS);
+  const megaDrop = T >= 18.22;
+  const inhalePrep = T >= 19.12;
+
+  const cam = CameraRig.evaluate(t, c.dur, inhalePrep ? {
+    preset: 'lowHero',
+    dollyArc: { fromX: 475, toX: 475, fromY: 830, toY: 815, fromZoom: 1.54, toZoom: 1.70, arcY: -10, rotFrom: 0.015, rotTo: -0.02, dur: 0.43 },
+    trauma: 0.25, traumaStart: 1.92
+  } : (megaDrop ? {
+    preset: 'megaCloseCareta',
+    dollyArc: { fromX: 475, toX: 475, fromY: 830, toY: 820, fromZoom: 1.92, toZoom: 2.08, arcY: -8, rotFrom: -0.02, rotTo: 0.025, dur: 0.90 },
+    trauma: 0.56, traumaStart: 1.02
+  } : {
+    preset: 'dutchPanic',
+    dollyArc: { fromX: 455, toX: 472, fromY: 825, toY: 835, fromZoom: 1.56, toZoom: 1.70, arcY: -12, rotFrom: -0.02, rotTo: 0.025, dur: 1.02 },
+    tiltSign: 1, trauma: 0.34, traumaStart: 0.02
+  }), W, H);
+
+  const act = B.choreo(t, [
+    { t: 0.00, x: 430, y: 1330, scale: 1.82, turn: -0.18, lean: -0.07, lookX: 0.40, lookY: -0.24 },
+    { t: 1.02, x: 475, y: 1355, scale: 1.92, turn: 0.06, lean: 0.06, lookX: 0.00, lookY: -0.18 },
+    { t: 1.92, x: 465, y: 1320, scale: 1.80, turn: 0.14, lean: -0.22, lookX: 0.05, lookY: -0.45 }
+  ]);
+
+  CameraRig.render(g, W, H, cam, {
+    bgSky: (gg) => BS.SceneEnvironment(gg, W, H, T, { preset: 'bedroomNight', layer: 'bgSky' }),
+    bgFar: (gg) => {
+      BS.SceneEnvironment(gg, W, H, T, { preset: 'bedroomNight', layer: 'bgFar', v3Hybrid: true });
+      if (megaDrop && !inhalePrep) DS.doomLines(gg, W, H, T, { alpha: 0.55, count: 26 });
+      if (inhalePrep) DS.comicActionLines(gg, W, H, T, act.x, act.y - 320, { color: '#fef08a', alpha: 0.62 });
+    },
+    bgMid: (gg, cCam) => BS.SceneEnvironment(gg, W, H, T, { preset: 'bedroomNight', layer: 'bgMid', v3Hybrid: true, cam: cCam }),
+    actors: (gg) => {
+      if (!megaDrop) {
+        B.moon(gg, {
+          x: 705, y: 475, scale: 1.04, t: T, fps: FPS,
+          open: V.narratorOpen, viseme: V.narratorViseme, activeSpeaker: V.activeSpeaker,
+          careta: 'deadpan', lookX: -0.65, lookY: 0.32
+        });
+      }
+      B.bugui(gg, {
+        x: act.x, y: act.y, scale: act.scale, t: T, fps: FPS,
+        open: V.buguiOpen, viseme: V.buguiViseme, activeSpeaker: V.activeSpeaker,
+        allowBleed: true,
+        outfit: 'casual', state: 'flushed', damageLevel: 4.5,
+        careta: inhalePrep ? 'cheek_explosion' : (megaDrop ? 'jaw_drop_shock' : 'caught_panic'),
+        action: inhalePrep ? 'hands_on_ears' : 'flail_panic',
+        squashImpulseT: 1.92, squashImpulseStrength: 0.22,
+        turn: act.turn, lean: act.lean, lookX: act.lookX, lookY: act.lookY,
+        headFollowX: act.headFollowX, headFollowY: act.headFollowY, hairFollowRot: act.hairFollowRot
+      });
+    },
+    fgProps: (gg) => BS.SceneEnvironment(gg, W, H, T, { preset: 'bedroomNight', layer: 'fgProps' }),
+    foregroundFX: (gg) => BS.SceneEnvironment(gg, W, H, T, { preset: 'bedroomNight', layer: 'foregroundFX' })
+  });
+
+  if (inhalePrep) {
+    drawBadge(g, T, 'VAI EXPLODIR!!', 19.12, '#7f1d1d', '#fef08a');
+  } else if (megaDrop) {
+    DS.stampVerdict(g, W, H, T, 18.22, 'FERROU?!', { x: 645, y: 315, size: 48, color: '#ef4444', bg: '#fef08a', rot: -0.07 });
+  } else {
+    drawBadge(g, T, 'COMO RASGOU?!', 17.20, '#7f1d1d', '#fb923c');
+  }
+}, 'panico-rasgou-ferrou');
+
+// =========================================================================
+// CENA 8 (19.55 -> 20.62): CLÍMAX ATCHIM!! EXPLOSÃO FÍSICA NO QUARTO (60 FPS PURO)
+// =========================================================================
+Film.scene(19.55, 20.62, (g, t, c) => {
+  const T = c.T, V = B.voiceState(T, FPS);
+  const p = M.clamp(t / Math.max(0.2, c.dur));
+
+  const cam = CameraRig.evaluate(t, c.dur, {
+    keyframes: [
+      [0.00, { preset: 'lowHero', zoom: 1.18, x: 495, y: 845, rot: -0.04 }],
+      [0.45, { preset: 'wide', zoom: 1.06, x: 475, y: 865, rot: 0.025 }]
+    ],
+    trauma: 0.94, traumaStart: 0.00, traumaDecay: 2.2
+  }, W, H);
+
+  const act = B.choreo(t, [
+    { t: 0.00, x: 440, y: 1295, scale: 1.72, turn: -0.24, lean: -0.30, lookX: 0.50, lookY: -0.20 },
+    { t: 0.55, x: 375, y: 1290, scale: 1.66, turn: 0.16, lean: -0.14, lookX: 0.35, lookY: -0.05 }
+  ]);
+
+  CameraRig.render(g, W, H, cam, {
+    bgSky: (gg) => BS.SceneEnvironment(gg, W, H, T, { preset: 'bedroomNight', layer: 'bgSky' }),
+    bgFar: (gg) => {
+      BS.SceneEnvironment(gg, W, H, T, { preset: 'bedroomNight', layer: 'bgFar', v3Hybrid: true });
+      DS.comicActionLines(gg, W, H, T, act.x + 80, act.y - 290, { color: '#fef08a', alpha: 0.78, count: 48 });
+    },
+    bgMid: (gg, cCam) => {
+      BS.SceneEnvironment(gg, W, H, T, { preset: 'bedroomNight', layer: 'bgMid', v3Hybrid: true, cam: cCam });
+      // Jato cônico translúcido do espirro + 36 papéis + caneca azul derramando líquido em arco!
+      gg.save();
+      const jx = act.x + 40, jy = act.y - 310;
+      const jGrad = gg.createLinearGradient(jx, jy, jx + 620, jy - 120);
+      jGrad.addColorStop(0, 'rgba(224, 242, 254, 0.85)');
+      jGrad.addColorStop(0.5, 'rgba(125, 211, 252, 0.42)');
+      jGrad.addColorStop(1, 'rgba(125, 211, 252, 0)');
+      gg.fillStyle = jGrad;
+      gg.beginPath();
+      gg.moveTo(jx, jy);
+      gg.lineTo(jx + 640 * Math.min(1, p * 2.2), jy - 340);
+      gg.lineTo(jx + 640 * Math.min(1, p * 2.2), jy + 230);
+      gg.closePath();
+      gg.fill();
+      gg.restore();
+
+      for (let i = 0; i < 36; i++) {
+        const u = Math.min(1.2, p * (1.1 + (i % 4) * 0.25));
+        const px = jx + (Math.cos(i * 1.73) * 0.45 + 0.55) * 680 * u;
+        const py = jy + Math.sin(i * 2.19) * 390 * u - 140 * Math.sin(u * 2.6);
+        gg.save();
+        gg.translate(px, py);
+        gg.rotate(t * (7 + (i % 5) * 3) + i);
+        if (i % 3 !== 0) {
+          gg.fillStyle = '#fff7e9'; gg.strokeStyle = '#1e293b'; gg.lineWidth = 4;
+          gg.fillRect(-34, -22, 68, 44); gg.strokeRect(-34, -22, 68, 44);
+        } else {
+          D.circle(gg, 0, 0, 12 + (i % 3) * 5, '#38bdf8', '#0284c7', 3);
+        }
+        gg.restore();
+      }
+
+      // Caneca azul girando e derramando líquido no ar
+      const mx = 620 + p * 170, my = 860 - Math.sin(p * Math.PI) * 180 + p * 220;
+      gg.save();
+      gg.translate(mx, my);
+      gg.rotate(0.8 + p * 2.4);
+      D.rr(gg, -30, -38, 60, 76, 10, '#2563eb', '#090c1d', 5.5);
+      D.circle(gg, 36, 0, 16, null, '#090c1d', 6);
+      drawOval(gg, 0, -38, 28, 10, '#1e3a8a', '#090c1d', 4.5);
+      gg.restore();
+    },
+    actors: (gg) => {
+      B.bugui(gg, {
+        x: act.x, y: act.y, scale: act.scale, t: T, fps: FPS,
+        open: 1.0, viseme: 'panic_open', activeSpeaker: 'bugui',
+        outfit: 'casual', state: 'sweating', damageLevel: 4.9,
+        careta: 'dizzy_ko', action: 'flail_panic',
+        squashImpulseT: 0.00, squashImpulseStrength: -0.26,
+        turn: act.turn, lean: act.lean, lookX: act.lookX, lookY: act.lookY,
+        headFollowX: act.headFollowX, headFollowY: act.headFollowY, hairFollowRot: act.hairFollowRot
+      });
+    },
+    fgProps: (gg) => BS.SceneEnvironment(gg, W, H, T, { preset: 'bedroomNight', layer: 'fgProps' }),
+    foregroundFX: (gg) => BS.SceneEnvironment(gg, W, H, T, { preset: 'bedroomNight', layer: 'foregroundFX' })
+  });
+
+  if (t < 0.07) B.animeImpactFrame(g, W, H, 475, 860, 0.92, '#ef4444');
+  DS.comicCallout(g, 625, 360, 'ATCHIM!!', T, 19.55, { bg: '#fef08a', color: '#dc2626', size: 58 });
+}, 'espirro-explosao-60fps');
+
+// =========================================================================
+// CENA 9 (20.62 -> 23.22): QUARTO REVESTIDO NO CAOS + LUA DANDO BRONCA (COMEDY POP)
+// =========================================================================
+Film.scene(20.62, 23.22, (g, t, c) => {
+  const T = c.T, V = B.voiceState(T, FPS);
+  const punchMoon = T >= 21.95;
+
+  const cam = CameraRig.evaluate(t, c.dur, punchMoon ? {
+    preset: 'closeup', zoom: 1.46, x: 515, y: 805
+  } : {
+    preset: 'comedyPop', zoom: 1.30, x: 475, y: 855, rot: -0.022
+  }, W, H);
+
+  const act = B.choreo(t, [
+    { t: 0.00, x: 370, y: 1325, scale: 1.78, turn: 0.16, lean: 0.06, lookX: 0.55, lookY: -0.28 },
+    { t: 1.33, x: 355, y: 1320, scale: 1.74, turn: 0.24, lean: 0.10, lookX: 0.65, lookY: -0.35 }
+  ]);
+
+  CameraRig.render(g, W, H, cam, {
+    bgSky: (gg) => BS.SceneEnvironment(gg, W, H, T, { preset: 'bedroomNight', layer: 'bgSky' }),
+    bgFar: (gg) => BS.SceneEnvironment(gg, W, H, T, { preset: 'bedroomNight', layer: 'bgFar', v3Hybrid: true }),
+    bgMid: (gg, cCam) => {
+      BS.SceneEnvironment(gg, W, H, T, { preset: 'bedroomNight', layer: 'bgMid', v3Hybrid: true, cam: cCam });
+      drawBedroomMessOverlay(gg, T, 1.0);
+    },
+    actors: (gg) => {
+      B.moon(gg, {
+        x: punchMoon ? 695 : 715, y: punchMoon ? 660 : 655, scale: punchMoon ? 1.10 : 1.00,
+        t: T, fps: FPS, open: V.narratorOpen, viseme: V.narratorViseme, activeSpeaker: V.activeSpeaker,
+        careta: punchMoon ? 'smug_roast' : 'deadpan', lookX: -0.66, lookY: 0.34,
+        prop: 'pointer', laserTarget: [act.x + 10, act.y - 340]
+      });
+      B.bugui(gg, {
+        x: act.x, y: act.y, scale: act.scale, t: T, fps: FPS,
+        open: V.buguiOpen, viseme: V.buguiViseme, activeSpeaker: V.activeSpeaker,
+        allowBleed: true,
+        outfit: 'casual', state: 'sweating', damageLevel: 4.7,
+        careta: 'dizzy_ko', action: 'neck_hold',
+        turn: act.turn, lean: act.lean, lookX: act.lookX, lookY: act.lookY,
+        headFollowX: act.headFollowX, headFollowY: act.headFollowY, hairFollowRot: act.hairFollowRot
+      });
+    },
+    fgProps: (gg) => BS.SceneEnvironment(gg, W, H, T, { preset: 'bedroomNight', layer: 'fgProps' }),
+    foregroundFX: (gg) => BS.SceneEnvironment(gg, W, H, T, { preset: 'bedroomNight', layer: 'foregroundFX' })
+  });
+
+  drawBadge(g, T, punchMoon ? 'MOTIVO, GÊNIO!' : 'ESPIRRO A JATO!', punchMoon ? 21.95 : 20.65, '#1e1b4b', '#38bdf8');
+}, 'quarto-caos-lua');
+
+// =========================================================================
+// CENA 10 (23.22 -> 26.36): "NA FRENTE DO CRUSH?!" -> "PREFIRO EXPLODIR!"
+// =========================================================================
+Film.scene(23.22, 26.36, (g, t, c) => {
+  const T = c.T, V = B.voiceState(T, FPS);
+  const explodeShout = T >= 24.85;
+
+  const cam = CameraRig.evaluate(t, c.dur, explodeShout ? {
+    preset: 'megaCloseCareta', zoom: 1.98, x: 475, y: 835,
+    trauma: 0.52, traumaStart: 1.63
+  } : {
+    preset: 'whipDutch', zoom: 1.50, x: 430, y: 835
+  }, W, H);
+
+  const act = B.choreo(t, [
+    { t: 0.00, x: 405, y: 1295, scale: 1.72, turn: 0.22, lean: -0.06, lookX: 0.55, lookY: -0.25 },
+    { t: 1.63, x: 475, y: 1350, scale: 1.90, turn: -0.08, lean: 0.09, lookX: 0.04, lookY: -0.18 }
+  ]);
+
+  CameraRig.render(g, W, H, cam, {
+    bgSky: (gg) => BS.SceneEnvironment(gg, W, H, T, { preset: 'bedroomNight', layer: 'bgSky' }),
+    bgFar: (gg) => {
+      BS.SceneEnvironment(gg, W, H, T, { preset: 'bedroomNight', layer: 'bgFar', v3Hybrid: true });
+      if (explodeShout) DS.comicActionLines(gg, W, H, T, act.x, act.y - 320, { color: '#ef4444', alpha: 0.62 });
+    },
+    bgMid: (gg, cCam) => {
+      BS.SceneEnvironment(gg, W, H, T, { preset: 'bedroomNight', layer: 'bgMid', v3Hybrid: true, cam: cCam });
+      drawBedroomMessOverlay(gg, T, 0.85);
+      if (!explodeShout) drawBrokenHearts(gg, act.x, act.y - 250, T);
+    },
+    actors: (gg) => {
+      if (!explodeShout) {
+        B.moon(gg, {
+          x: 705, y: 445, scale: 1.04, t: T, fps: FPS,
+          open: V.narratorOpen, viseme: V.narratorViseme, activeSpeaker: V.activeSpeaker,
+          careta: 'deadpan', lookX: -0.65, lookY: 0.30
+        });
+      }
+      B.bugui(gg, {
+        x: act.x, y: act.y, scale: act.scale, t: T, fps: FPS,
+        open: V.buguiOpen, viseme: V.buguiViseme, activeSpeaker: V.activeSpeaker,
+        allowBleed: true,
+        outfit: 'casual', state: 'flushed', damageLevel: explodeShout ? 5.0 : 4.2,
+        careta: explodeShout ? 'rage_stubborn' : 'realization_doom',
+        action: explodeShout ? 'flail_panic' : 'point_argue',
+        earSteam: explodeShout, veinPop: explodeShout,
+        turn: act.turn, lean: act.lean, lookX: act.lookX, lookY: act.lookY,
+        headFollowX: act.headFollowX, headFollowY: act.headFollowY, hairFollowRot: act.hairFollowRot
+      });
+    },
+    fgProps: (gg) => BS.SceneEnvironment(gg, W, H, T, { preset: 'bedroomNight', layer: 'fgProps' }),
+    foregroundFX: (gg) => BS.SceneEnvironment(gg, W, H, T, { preset: 'bedroomNight', layer: 'foregroundFX' })
+  });
+
+  if (explodeShout) {
+    DS.stampVerdict(g, W, H, T, 24.85, 'EXPLODIR!', { x: 645, y: 315, size: 46, color: '#ef4444', bg: '#fef08a', rot: -0.06 });
+  } else {
+    drawBadge(g, T, 'FRENTE DO CRUSH?!', 23.25, '#831843', '#f472b6');
+  }
+}, 'crush-prefiro-explodir');
+
+// =========================================================================
+// CENA 11 (26.36 -> DUR): INSPIRAÇÃO LOOP PERFEITO + SEGURA OU SOLTA? NO TOPO DIREITO
+// =========================================================================
+Film.scene(26.36, DUR, (g, t, c) => {
+  const T = c.T, V = B.voiceState(T, FPS);
+  const p = M.clamp(t / Math.max(0.2, c.dur));
+
+  const cam = CameraRig.evaluate(t, c.dur, {
+    preset: 'medium',
+    dollyArc: { fromX: 475, toX: 475, fromY: 845, toY: 835, fromZoom: 1.54, toZoom: 1.98, arcY: -10, rotFrom: -0.015, rotTo: 0.032, dur: c.dur }
+  }, W, H);
+
+  const act = B.choreo(t, [
+    { t: 0.00, x: 475, y: 1335, scale: 1.82, turn: 0.10, lean: -0.08, lookX: 0.05, lookY: -0.26 },
+    { t: Math.max(0.4, c.dur - 0.15), x: 475, y: 1350, scale: 1.88, turn: 0.10, lean: 0.06, lookX: 0.05, lookY: -0.18 }
+  ]);
+
+  CameraRig.render(g, W, H, cam, {
+    bgSky: (gg) => BS.SceneEnvironment(gg, W, H, T, { preset: 'bedroomNight', layer: 'bgSky' }),
+    bgFar: (gg) => BS.SceneEnvironment(gg, W, H, T, { preset: 'bedroomNight', layer: 'bgFar', v3Hybrid: true }),
+    bgMid: (gg, cCam) => {
+      BS.SceneEnvironment(gg, W, H, T, { preset: 'bedroomNight', layer: 'bgMid', v3Hybrid: true, cam: cCam });
+      drawBedroomMessOverlay(gg, T, 1.0 - p * 0.4);
+    },
+    actors: (gg) => {
+      B.bugui(gg, {
+        x: act.x, y: act.y, scale: act.scale, t: T, fps: FPS,
+        open: V.buguiOpen, viseme: V.buguiViseme, activeSpeaker: V.activeSpeaker,
+        allowBleed: true,
+        outfit: 'casual', state: 'flushed', damageLevel: 1.6 + p * 0.6,
+        careta: 'cheek_explosion', action: p > 0.45 ? 'pinch_nose_blow' : 'hands_on_ears',
+        turn: act.turn, lean: act.lean, lookX: act.lookX, lookY: act.lookY,
+        headFollowX: act.headFollowX, headFollowY: act.headFollowY, hairFollowRot: act.hairFollowRot
+      });
+    },
+    fgProps: (gg) => BS.SceneEnvironment(gg, W, H, T, { preset: 'bedroomNight', layer: 'fgProps' }),
+    foregroundFX: (gg) => BS.SceneEnvironment(gg, W, H, T, { preset: 'bedroomNight', layer: 'foregroundFX' })
+  });
+
+  // Posicionado no TOPO DIREITO livre (x=645, y=282) para ZERO colisão com Bugui nem legendas!
+  B.longV2.loopBridge(g, W, H, T, 26.36, { x: 645, y: 282, tEnd: DUR, text: 'SEGURA OU SOLTA?', accent: '#38bdf8' });
+}, 'loop-final-v2');
+
+// =========================================================================
+// OVERLAY GLOBAL: HUD DE PRESSÃO + TRANSIÇÕES + LEGENDAS + ACABAMENTO
+// =========================================================================
+Film.overlay(0, DUR, (g, T) => {
+  const V = B.voiceState(T, FPS);
   Layout.setActiveSpeaker(V.activeSpeaker);
-  hud(g,T);
-  // poeira/partículas contínuas em primeiro plano (fluidez V17, zero hold)
-  for(let i=0;i<54;i++){
-    const u=((T*0.14+i/54)%1), x=((i*197)%1080)+Math.sin(T*2.1+i)*36, y=u*1920;
-    g.save(); g.globalAlpha=0.16+0.12*Math.sin(T*3+i*1.7);
-    g.fillStyle=i%4?'#7dd3fc':'#ffd23f';
-    g.beginPath(); g.arc(x,y,7+(i%5)*3,0,6.29); g.fill(); g.restore();
+
+  drawPressureHud(g, T);
+
+  CameraRig.transitions.WhipPanTransition(g, W, H, T, 1.72, { dir: 'left', color: '#fb923c' });
+  CameraRig.transitions.ZoomDiveTransition(g, W, H, T, 4.45, { fx: 475, fy: 810, color: '#38bdf8' });
+  CameraRig.transitions.ZoomDiveTransition(g, W, H, T, 9.42, { fx: 475, fy: 780, color: '#f43f5e' });
+  CameraRig.transitions.WhipPanTransition(g, W, H, T, 12.10, { dir: 'left', color: '#ef4444' });
+  CameraRig.transitions.ZoomDiveTransition(g, W, H, T, 14.32, { fx: 515, fy: 845, color: '#f97316' });
+  CameraRig.transitions.WhipPanTransition(g, W, H, T, 17.20, { dir: 'right', color: '#ef4444' });
+  CameraRig.transitions.WhipPanTransition(g, W, H, T, 23.22, { dir: 'left', color: '#f472b6' });
+
+  if (window.WORDS && window.WORDS.length) {
+    B.captions(g, W, H, T, window.WORDS, { style: 'v2_clean', maxWords: 3, semantic: true });
   }
-  // varredura de luz diagonal viva
-  const lx=((T*260)%1700)-300;
-  const grad=g.createLinearGradient(lx,0,lx+420,1920);
-  grad.addColorStop(0,'rgba(125,211,252,0)'); grad.addColorStop(0.5,'rgba(125,211,252,0.10)'); grad.addColorStop(1,'rgba(125,211,252,0)');
-  g.fillStyle=grad; g.fillRect(0,0,W,H);
-  CameraRig.transitions.WhipPanTransition(g,W,H,T,4.40,{dir:'left',color:'#38bdf8'});
-  CameraRig.transitions.ZoomDiveTransition(g,W,H,T,9.40,{fx:475,fy:780,color:'#f43f5e'});
-  CameraRig.transitions.WhipPanTransition(g,W,H,T,19.55,{dir:'left',color:'#fb7185'});
-  if(window.WORDS&&window.WORDS.length) B.captions(g,W,H,T,window.WORDS,{style:'v2_clean',maxWords:3});
-  DS.PostProcessOverlay(g,W,H,T,{grain:0.04,vignette:T>=9.4?0.32:0.24});
+
+  DS.PostProcessOverlay(g, W, H, T, {
+    grain: 0.036,
+    vignette: (T >= 14.32 && T < 20.62) ? 0.34 : 0.24
+  });
 });
+
 Film.start();
 </script>
 </body>
