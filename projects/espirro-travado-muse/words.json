@@ -1,0 +1,562 @@
+[
+  {
+    "start": 0.0,
+    "end": 0.84,
+    "w": "Segurei!",
+    "raw": "Segurei!",
+    "sp": "bugui",
+    "turn": 0
+  },
+  {
+    "start": 0.84,
+    "end": 1.155,
+    "w": "Nem",
+    "raw": "Nem",
+    "sp": "bugui",
+    "turn": 0
+  },
+  {
+    "start": 1.155,
+    "end": 1.68,
+    "w": "saiu!",
+    "raw": "saiu!",
+    "sp": "bugui",
+    "turn": 0
+  },
+  {
+    "start": 1.8,
+    "end": 2.48,
+    "w": "Parabéns.",
+    "raw": "Parabéns.",
+    "sp": "narrator",
+    "turn": 1
+  },
+  {
+    "start": 2.48,
+    "end": 2.782,
+    "w": "Você",
+    "raw": "Você",
+    "sp": "narrator",
+    "turn": 1
+  },
+  {
+    "start": 2.782,
+    "end": 3.16,
+    "w": "virou",
+    "raw": "virou",
+    "sp": "narrator",
+    "turn": 1
+  },
+  {
+    "start": 3.16,
+    "end": 3.387,
+    "w": "uma",
+    "raw": "uma",
+    "sp": "narrator",
+    "turn": 1
+  },
+  {
+    "start": 3.387,
+    "end": 3.84,
+    "w": "panela",
+    "raw": "panela",
+    "sp": "narrator",
+    "turn": 1
+  },
+  {
+    "start": 3.84,
+    "end": 3.992,
+    "w": "de",
+    "raw": "de",
+    "sp": "narrator",
+    "turn": 1
+  },
+  {
+    "start": 3.992,
+    "end": 4.596,
+    "w": "pressão.",
+    "raw": "pressão.",
+    "sp": "narrator",
+    "turn": 1
+  },
+  {
+    "start": 4.596,
+    "end": 4.747,
+    "w": "O",
+    "raw": "O",
+    "sp": "narrator",
+    "turn": 1
+  },
+  {
+    "start": 4.747,
+    "end": 4.898,
+    "w": "ar",
+    "raw": "ar",
+    "sp": "narrator",
+    "turn": 1
+  },
+  {
+    "start": 4.898,
+    "end": 5.125,
+    "w": "não",
+    "raw": "não",
+    "sp": "narrator",
+    "turn": 1
+  },
+  {
+    "start": 5.125,
+    "end": 5.503,
+    "w": "some,",
+    "raw": "some,",
+    "sp": "narrator",
+    "turn": 1
+  },
+  {
+    "start": 5.503,
+    "end": 5.73,
+    "w": "ele",
+    "raw": "ele",
+    "sp": "narrator",
+    "turn": 1
+  },
+  {
+    "start": 5.73,
+    "end": 6.259,
+    "w": "procura",
+    "raw": "procura",
+    "sp": "narrator",
+    "turn": 1
+  },
+  {
+    "start": 6.259,
+    "end": 6.637,
+    "w": "outra",
+    "raw": "outra",
+    "sp": "narrator",
+    "turn": 1
+  },
+  {
+    "start": 6.637,
+    "end": 7.09,
+    "w": "saída.",
+    "raw": "saída.",
+    "sp": "narrator",
+    "turn": 1
+  },
+  {
+    "start": 7.21,
+    "end": 7.351,
+    "w": "Tá",
+    "raw": "Tá",
+    "sp": "bugui",
+    "turn": 2
+  },
+  {
+    "start": 7.351,
+    "end": 8.058,
+    "w": "tranquilo,",
+    "raw": "tranquilo,",
+    "sp": "bugui",
+    "turn": 2
+  },
+  {
+    "start": 8.058,
+    "end": 8.199,
+    "w": "tá",
+    "raw": "tá",
+    "sp": "bugui",
+    "turn": 2
+  },
+  {
+    "start": 8.199,
+    "end": 8.482,
+    "w": "tudo",
+    "raw": "tudo",
+    "sp": "bugui",
+    "turn": 2
+  },
+  {
+    "start": 8.482,
+    "end": 8.694,
+    "w": "sob",
+    "raw": "sob",
+    "sp": "bugui",
+    "turn": 2
+  },
+  {
+    "start": 8.694,
+    "end": 9.33,
+    "w": "controle!",
+    "raw": "controle!",
+    "sp": "bugui",
+    "turn": 2
+  },
+  {
+    "start": 9.45,
+    "end": 9.656,
+    "w": "Com",
+    "raw": "Com",
+    "sp": "narrator",
+    "turn": 3
+  },
+  {
+    "start": 9.656,
+    "end": 9.93,
+    "w": "tudo",
+    "raw": "tudo",
+    "sp": "narrator",
+    "turn": 3
+  },
+  {
+    "start": 9.93,
+    "end": 10.479,
+    "w": "tampado,",
+    "raw": "tampado,",
+    "sp": "narrator",
+    "turn": 3
+  },
+  {
+    "start": 10.479,
+    "end": 10.616,
+    "w": "a",
+    "raw": "a",
+    "sp": "narrator",
+    "turn": 3
+  },
+  {
+    "start": 10.616,
+    "end": 11.096,
+    "w": "pressão",
+    "raw": "pressão",
+    "sp": "narrator",
+    "turn": 3
+  },
+  {
+    "start": 11.096,
+    "end": 11.576,
+    "w": "dispara",
+    "raw": "dispara",
+    "sp": "narrator",
+    "turn": 3
+  },
+  {
+    "start": 11.576,
+    "end": 11.781,
+    "w": "até",
+    "raw": "até",
+    "sp": "narrator",
+    "turn": 3
+  },
+  {
+    "start": 11.781,
+    "end": 12.056,
+    "w": "umas",
+    "raw": "umas",
+    "sp": "narrator",
+    "turn": 3
+  },
+  {
+    "start": 12.056,
+    "end": 12.399,
+    "w": "vinte",
+    "raw": "vinte",
+    "sp": "narrator",
+    "turn": 3
+  },
+  {
+    "start": 12.399,
+    "end": 12.741,
+    "w": "vezes",
+    "raw": "vezes",
+    "sp": "narrator",
+    "turn": 3
+  },
+  {
+    "start": 12.741,
+    "end": 12.879,
+    "w": "lá",
+    "raw": "lá",
+    "sp": "narrator",
+    "turn": 3
+  },
+  {
+    "start": 12.879,
+    "end": 13.359,
+    "w": "dentro.",
+    "raw": "dentro.",
+    "sp": "narrator",
+    "turn": 3
+  },
+  {
+    "start": 13.359,
+    "end": 13.496,
+    "w": "Já",
+    "raw": "Já",
+    "sp": "narrator",
+    "turn": 3
+  },
+  {
+    "start": 13.496,
+    "end": 13.77,
+    "w": "teve",
+    "raw": "teve",
+    "sp": "narrator",
+    "turn": 3
+  },
+  {
+    "start": 13.77,
+    "end": 14.113,
+    "w": "gente",
+    "raw": "gente",
+    "sp": "narrator",
+    "turn": 3
+  },
+  {
+    "start": 14.113,
+    "end": 14.319,
+    "w": "que",
+    "raw": "que",
+    "sp": "narrator",
+    "turn": 3
+  },
+  {
+    "start": 14.319,
+    "end": 14.73,
+    "w": "rasgou",
+    "raw": "rasgou",
+    "sp": "narrator",
+    "turn": 3
+  },
+  {
+    "start": 14.73,
+    "end": 14.867,
+    "w": "a",
+    "raw": "a",
+    "sp": "narrator",
+    "turn": 3
+  },
+  {
+    "start": 14.867,
+    "end": 15.416,
+    "w": "garganta",
+    "raw": "garganta",
+    "sp": "narrator",
+    "turn": 3
+  },
+  {
+    "start": 15.416,
+    "end": 15.553,
+    "w": "e",
+    "raw": "e",
+    "sp": "narrator",
+    "turn": 3
+  },
+  {
+    "start": 15.553,
+    "end": 16.101,
+    "w": "machucou",
+    "raw": "machucou",
+    "sp": "narrator",
+    "turn": 3
+  },
+  {
+    "start": 16.101,
+    "end": 16.239,
+    "w": "o",
+    "raw": "o",
+    "sp": "narrator",
+    "turn": 3
+  },
+  {
+    "start": 16.239,
+    "end": 16.719,
+    "w": "tímpano",
+    "raw": "tímpano",
+    "sp": "narrator",
+    "turn": 3
+  },
+  {
+    "start": 16.719,
+    "end": 17.13,
+    "w": "assim!",
+    "raw": "assim!",
+    "sp": "narrator",
+    "turn": 3
+  },
+  {
+    "start": 17.25,
+    "end": 17.622,
+    "w": "Como",
+    "raw": "Como",
+    "sp": "bugui",
+    "turn": 4
+  },
+  {
+    "start": 17.622,
+    "end": 18.086,
+    "w": "assim",
+    "raw": "assim",
+    "sp": "bugui",
+    "turn": 4
+  },
+  {
+    "start": 18.086,
+    "end": 18.737,
+    "w": "RASGOU,",
+    "raw": "RASGOU,",
+    "sp": "bugui",
+    "turn": 4
+  },
+  {
+    "start": 18.737,
+    "end": 19.48,
+    "w": "ferrou?!",
+    "raw": "ferrou?!",
+    "sp": "bugui",
+    "turn": 4
+  },
+  {
+    "start": 20.62,
+    "end": 21.137,
+    "w": "Espirro",
+    "raw": "Espirro",
+    "sp": "narrator",
+    "turn": 5
+  },
+  {
+    "start": 21.137,
+    "end": 21.358,
+    "w": "sai",
+    "raw": "sai",
+    "sp": "narrator",
+    "turn": 5
+  },
+  {
+    "start": 21.358,
+    "end": 21.506,
+    "w": "a",
+    "raw": "a",
+    "sp": "narrator",
+    "turn": 5
+  },
+  {
+    "start": 21.506,
+    "end": 21.801,
+    "w": "jato",
+    "raw": "jato",
+    "sp": "narrator",
+    "turn": 5
+  },
+  {
+    "start": 21.801,
+    "end": 22.023,
+    "w": "por",
+    "raw": "por",
+    "sp": "narrator",
+    "turn": 5
+  },
+  {
+    "start": 22.023,
+    "end": 22.17,
+    "w": "um",
+    "raw": "um",
+    "sp": "narrator",
+    "turn": 5
+  },
+  {
+    "start": 22.17,
+    "end": 22.687,
+    "w": "motivo,",
+    "raw": "motivo,",
+    "sp": "narrator",
+    "turn": 5
+  },
+  {
+    "start": 22.687,
+    "end": 23.13,
+    "w": "gênio!",
+    "raw": "gênio!",
+    "sp": "narrator",
+    "turn": 5
+  },
+  {
+    "start": 23.25,
+    "end": 23.488,
+    "w": "Mas",
+    "raw": "Mas",
+    "sp": "bugui",
+    "turn": 6
+  },
+  {
+    "start": 23.488,
+    "end": 23.646,
+    "w": "e",
+    "raw": "e",
+    "sp": "bugui",
+    "turn": 6
+  },
+  {
+    "start": 23.646,
+    "end": 23.804,
+    "w": "na",
+    "raw": "na",
+    "sp": "bugui",
+    "turn": 6
+  },
+  {
+    "start": 23.804,
+    "end": 24.28,
+    "w": "frente",
+    "raw": "frente",
+    "sp": "bugui",
+    "turn": 6
+  },
+  {
+    "start": 24.28,
+    "end": 24.438,
+    "w": "do",
+    "raw": "do",
+    "sp": "bugui",
+    "turn": 6
+  },
+  {
+    "start": 24.438,
+    "end": 24.993,
+    "w": "crush?!",
+    "raw": "crush?!",
+    "sp": "bugui",
+    "turn": 6
+  },
+  {
+    "start": 24.993,
+    "end": 25.547,
+    "w": "Prefiro",
+    "raw": "Prefiro",
+    "sp": "bugui",
+    "turn": 6
+  },
+  {
+    "start": 25.547,
+    "end": 26.26,
+    "w": "explodir!",
+    "raw": "explodir!",
+    "sp": "bugui",
+    "turn": 6
+  },
+  {
+    "start": 26.38,
+    "end": 27.145,
+    "w": "Ah…",
+    "raw": "Ah…",
+    "sp": "bugui",
+    "turn": 7
+  },
+  {
+    "start": 27.145,
+    "end": 27.91,
+    "w": "ah—",
+    "raw": "ah—",
+    "sp": "bugui",
+    "turn": 7
+  }
+]

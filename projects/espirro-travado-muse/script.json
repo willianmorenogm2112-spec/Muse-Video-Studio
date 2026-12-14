@@ -1,0 +1,106 @@
+{
+  "title": "E se você segurar um espirro com toda força?",
+  "episodeId": "espirro-travado-muse",
+  "format": "9:16",
+  "pillar": 2,
+  "studioV2": true,
+  "v3Hybrid": true,
+  "turns": [
+    {
+      "index": 0,
+      "id": "B1",
+      "speaker": "bugui",
+      "energy": "normal",
+      "speed": 1.06,
+      "overlapMs": -120,
+      "environment": "bedroomNight",
+      "cameraPreset": "closeup",
+      "damageLevel": 0.5,
+      "text": "Segurei! Nem saiu!"
+    },
+    {
+      "index": 1,
+      "id": "N2",
+      "speaker": "narrator",
+      "energy": "normal",
+      "speed": 1.06,
+      "overlapMs": -120,
+      "environment": "bedroomNight",
+      "cameraPreset": "closeup",
+      "damageLevel": 1.1,
+      "text": "Parabéns. Você virou uma panela de pressão. O ar não some, ele procura outra saída."
+    },
+    {
+      "index": 2,
+      "id": "B3",
+      "speaker": "bugui",
+      "energy": "normal",
+      "speed": 1.06,
+      "overlapMs": -120,
+      "environment": "bedroomNight",
+      "cameraPreset": "closeup",
+      "damageLevel": 1.7,
+      "text": "Tá tranquilo, tá tudo sob controle!"
+    },
+    {
+      "index": 3,
+      "id": "N4",
+      "speaker": "narrator",
+      "energy": "normal",
+      "speed": 1.06,
+      "overlapMs": -120,
+      "environment": "bedroomNight",
+      "cameraPreset": "closeup",
+      "damageLevel": 2.3,
+      "text": "Com tudo tampado, a pressão dispara até umas vinte vezes lá dentro. Já teve gente que rasgou a garganta e machucou o tímpano assim!"
+    },
+    {
+      "index": 4,
+      "id": "B5",
+      "speaker": "bugui",
+      "energy": "panic",
+      "speed": 1.06,
+      "overlapMs": -120,
+      "environment": "bedroomNight",
+      "cameraPreset": "closeup",
+      "damageLevel": 2.9,
+      "text": "Como assim RASGOU, ferrou?!"
+    },
+    {
+      "index": 5,
+      "id": "N6",
+      "speaker": "narrator",
+      "energy": "normal",
+      "speed": 1.06,
+      "overlapMs": -120,
+      "environment": "bedroomNight",
+      "cameraPreset": "closeup",
+      "damageLevel": 3.5,
+      "text": "Espirro sai a jato por um motivo, gênio!"
+    },
+    {
+      "index": 6,
+      "id": "B7",
+      "speaker": "bugui",
+      "energy": "panic",
+      "speed": 1.06,
+      "overlapMs": -120,
+      "environment": "bedroomNight",
+      "cameraPreset": "closeup",
+      "damageLevel": 4.1,
+      "text": "Mas e na frente do crush?! Prefiro explodir!"
+    },
+    {
+      "index": 7,
+      "id": "B8",
+      "speaker": "bugui",
+      "energy": "normal",
+      "speed": 1.06,
+      "overlapMs": -120,
+      "environment": "bedroomNight",
+      "cameraPreset": "closeup",
+      "damageLevel": 4.7,
+      "text": "Ah… ah—"
+    }
+  ]
+}

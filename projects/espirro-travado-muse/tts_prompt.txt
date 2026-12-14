@@ -1,0 +1,11 @@
+# ROTEIRO FONÉTICO PRONTO PARA GEMINI 3.8 FLASH TTS (Charon = Lua | Puck = Bugui)
+# Observação: Bugui grafado como Búgui + siglas/unidades expandidas foneticamente.
+
+[T0 · Puck (Búgui)] [energy=normal, speed=1.06x, overlapMs=-120]: Segurei! Nem saiu!
+[T1 · Charon (Lua)] [energy=normal, speed=1.06x, overlapMs=-120]: Parabéns. Você virou uma panela de pressão. O ar não some, ele procura outra saída.
+[T2 · Puck (Búgui)] [energy=normal, speed=1.06x, overlapMs=-120]: Tá tranquilo, tá tudo sob controle!
+[T3 · Charon (Lua)] [energy=normal, speed=1.06x, overlapMs=-120]: Com tudo tampado, a pressão dispara até umas vinte vezes lá dentro. Já teve gente que rasgou a garganta e machucou o tímpano assim!
+[T4 · Puck (Búgui)] [energy=panic, speed=1.06x, overlapMs=-120]: Como assim RASGOU, ferrou?!
+[T5 · Charon (Lua)] [energy=normal, speed=1.06x, overlapMs=-120]: Espirro sai a jato por um motivo, gênio!
+[T6 · Puck (Búgui)] [energy=panic, speed=1.06x, overlapMs=-120]: Mas e na frente do crush?! Prefiro explodir!
+[T7 · Puck (Búgui)] [energy=normal, speed=1.06x, overlapMs=-120]: Ah… ah—
