@@ -1,42 +1,43 @@
-0 Aposto que te pego
-1.35 sem dar um passo.
-3.10 Então boa sorte!
-4.85 No pega-pega de hoje
-6.05 cada um escolhe
-6.90 um poder de anime.
-8.20 Só tem uma regra.
-9.30 Tocou no ombro, tá pego!
-11.10 O Um escolheu
-12.15 super velocidade!
-13.80 Quase!
-14.60 Muito lento!
-15.80 Porque o Nico escolheu
-17.10 o Teletransporte do Relâmpago!
-19.00 Um flash...
-20.10 Sumiu!
-21.20 Aqui em cima!
-22.40 Atrás de você!
-23.80 Nem chegou perto!
-25.40 Só que o Um
-26.50 percebeu um padrão.
-28.00 Olha de cima!
-29.50 Toda vez que o Nico
-30.80 foge pra se exibir...
-32.40 ele aparece exatamente
-34.00 atrás das costas do rival!
-36.20 Então o Um
-37.40 parou de correr.
-39.20 Ué... desistiu?
-41.00 Silêncio na quadra.
-43.00 O Nico sorriu...
-44.40 e sumiu num raio!
-46.20 Tô aqui!
-47.60 PEGO!
-49.20 QUÊ?!
-50.40 Eu teletransportei
-51.60 na velocidade da luz!
-53.40 Como você me pegou
-54.80 sem sair do lugar?!
-56.80 Você sempre aparece
-58.20 no mesmo lugar.
-59.60 -
+0.00 Aposto que te pego
+1.15 sem dar um passo.
+2.20 Já perdeu!
+3.25 No pega-pega de hoje
+4.45 cada um escolhe
+5.30 um poder de anime.
+6.30 Só tem uma regra:
+7.50 tocou no ombro, tá pego!
+9.35 O Um escolheu
+10.25 super velocidade!
+11.75 Quase!
+12.60 Muito lento!
+13.75 Porque o Nico escolheu
+15.05 o Teletransporte
+16.15 do Relâmpago!
+17.30 Um flash...
+18.10 Sumiu!
+18.95 Aqui em cima!
+19.85 Atrás de você!
+21.15 Nem chegou perto!
+22.45 Só que o Um
+23.35 percebeu um padrão.
+24.45 Olha de cima!
+25.45 Toda vez que o Nico
+26.55 foge pra se exibir,
+27.75 ele aparece exatamente
+29.15 atrás das costas do rival!
+31.25 Então o Um
+32.05 parou de correr.
+33.25 Ué... desistiu?
+34.75 Silêncio na quadra.
+36.00 O Nico sorriu...
+36.95 e sumiu num raio!
+38.15 Tô aqui!
+39.35 PEGO!
+40.15 QUÊ?!
+40.95 Eu teletransportei
+41.85 na velocidade da luz!
+42.90 Como você me pegou
+43.75 sem sair do lugar?!
+44.75 Você sempre aparece
+46.05 no mesmo lugar.
+47.60 -
