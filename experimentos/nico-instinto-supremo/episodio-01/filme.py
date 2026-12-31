@@ -195,6 +195,17 @@ def nico(c, t, f, power, eye=1, step=0):
         t, [3.36, 4.84, 14.12, 17.32, 23.51, 26.41, 43.77, 50.87, 52.64, 55.93, 57.23]
     )
     root = (540, 1405)
+    # Beats played with opposite shoulders instead of both arms moving together.
+    challenge = pulso(t, 4.04, 0.40)
+    surprise = pulso(t, 23.96, 0.43)
+    protest = pulso(t, 56.43, 0.34)
+    ps["rh_y"] -= 35 * challenge + 31 * surprise
+    ps["lh_y"] += 26 * challenge - 41 * protest
+    ps["rh_x"] += 24 * challenge + 8 * surprise
+    ps["lh_x"] -= 19 * surprise
+    ps["chest_yaw"] += 9 * challenge - 8 * protest
+    ps["head_pitch"] -= 7 * challenge + 5 * surprise
+    ps["action_frame"] = f if (t < 1.32 or 35.5 <= t < 44.22) else -1
     ph = D.rig.step_physics(
         root,
         ps,
@@ -448,7 +459,7 @@ def render(i):
                     -4,
                 )
             elif 39.58 <= t < 40.16:
-                z, y, x = 1.43, 958, 544
+                z, y, x = 1.37, 958, 489
             elif 42.91 <= t < 44.22:
                 z, y, r = 1.79 + 0.44 * ramp(t, 42.91, 44.22), 828, 3
             elif 57.24 <= t < 58.42:

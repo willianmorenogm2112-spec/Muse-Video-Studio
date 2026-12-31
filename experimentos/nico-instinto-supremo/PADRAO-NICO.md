@@ -60,3 +60,18 @@ Use o giro do quadril para orientar o joelho gradualmente. O ângulo do corpo so
 ## Montagem de câmera
 
 Use o plano superior quando a trajetória não puder ser lida de frente. Em cortes.py a vista superior foi desenhada para a queimada. Ao adaptar a outra ação, redefina as posições e o caminho da bola. Monte o detalhe da preparação antes da soltura e volte ao plano aberto para mostrar o efeito. Em saltos, preserve o enquadramento entre a decolagem e o pouso. Use o recorte diagonal para reações simultâneas e mantenha a boca e a legenda livres. Compare os mesmos quadros sem som para avaliar a leitura antes da mixagem.
+
+## V4 integrada · revisão contra 705cb99
+
+O controlador ativo está em v2/src/character_engine_v4.py. O desenho consome as juntas de cada pose resolvida. A biblioteca KEYS trabalha em tempo de pose, não em segundos. Ao mudar a coreografia, ajuste a curva de poses em filme.py e os acentos em KEYS. Refaça a sequência completa antes de comparar.
+
+| Critério | Referência | V4 | Evidência |
+| --- | --- | --- | --- |
+| Anatomia | 55 | 58 | Pernas em alturas diferentes no giro e compensação de quadril no apoio |
+| Fluidez corporal | 60 | 64 | Atraso de mãos e cabeça, preparação e recuperação do salto |
+| Design | 65 | 65 | Malha só na camisa. Silhueta e rosto preservados |
+| Expressões | 65 | 65 | Mesma biblioteca facial |
+| Faixa | Falha no protótipo local | Corrigida | Segmentos de 24 e 21 unidades verificados durante o movimento |
+| Rastreamento | Falha no protótipo local | Corrigido | Posição calculada conferida com a transformação da tela em cinco poses |
+
+Notas editoriais provisórias, em escala de 0 a 100. Os testes medem geometria e integração. A avaliação de fluidez continua visual. Os adversários e o plano superior ainda usam os controles anteriores. Próximo foco de revisão em 39,8 e 42,0 segundos, quando o tronco oculta o braço distante.

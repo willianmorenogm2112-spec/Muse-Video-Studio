@@ -261,6 +261,7 @@ class NicoRig:
         font_fn=None,
     ) -> dict:
         """Draws full articulated 2.5D Nico; returns computed world neck/hip/hand coords."""
+        pose = phys.get("resolved_pose", pose)
         rx, ry = float(root_xy[0]), float(root_xy[1])
         sy = float(pose["squash_y"])
         sx, sy = squash_stretch(1.0 / sy)  # stretch on Y -> thin X, squash on Y -> wide X
@@ -293,29 +294,33 @@ class NicoRig:
         rim_amt = clamp((rim_strength if rim_strength is not None else ui_power * 1.1), 0.0, 1.0)
         rim_col = 0x76FCFF if ui_power > 0.2 else 0xFFD99A
 
-        # Compute spine & shoulders in local pelvis-centered frame
-        spine_len = 148.0 * math.cos(math.radians(arch * 0.6))
-        sh_local = _rot2(lean) @ np.array([0.0, -spine_len], dtype=float)
-        head_base = sh_local + _rot2(lean * 0.72) @ np.array([0.0, -108.0], dtype=float)
+        if "joints" in phys:
+            sh_local,head_base,parts=phys["joints"]
+            parts=list(parts)
+        else:
+            # Compute spine & shoulders in local pelvis-centered frame
+            spine_len = 148.0 * math.cos(math.radians(arch * 0.6))
+            sh_local = _rot2(lean) @ np.array([0.0, -spine_len], dtype=float)
+            head_base = sh_local + _rot2(lean * 0.72) @ np.array([0.0, -108.0], dtype=float)
 
-        # Compute 3D limb attachments & z-depths for true painter z-sorting!
-        parts = []
+            # Compute 3D limb attachments & z-depths for true painter z-sorting!
+            parts = []
 
-        # --- LEGS (l=-1, r=+1) ---
-        for idx_leg, d in enumerate((-1, 1)):
-            hip_joint_off, z_hip = _proj3(d * 34.0, 6.0, 0.0, pelvis_yaw)
-            ankle_target, foot_roll = apoio(pose, d, sx, sy)
-            knee, ankle = perna(hip_joint_off,d,ankle_target,pelvis_yaw)
-            parts.append((z_hip - 15.0 + d * 0.1, "leg", (d, hip_joint_off, knee, ankle, foot_roll)))
+            # --- LEGS (l=-1, r=+1) ---
+            for idx_leg, d in enumerate((-1, 1)):
+                hip_joint_off, z_hip = _proj3(d * 34.0, 6.0, 0.0, pelvis_yaw)
+                ankle_target, foot_roll = apoio(pose, d, sx, sy)
+                knee, ankle = perna(hip_joint_off,d,ankle_target,pelvis_yaw)
+                parts.append((z_hip - 15.0 + d * 0.1, "leg", (d, hip_joint_off, knee, ankle, foot_roll)))
 
-        # --- ARMS (l=-1, r=+1) ---
-        for idx_arm, d in enumerate((-1, 1)):
-            prefix = "lh_" if d == -1 else "rh_"
-            target = [float(pose[prefix + axis]) for axis in "xyz"]
-            (sh_joint, elbow, wrist), depths = projetar(d, *target, chest_yaw, lean, sh_local)
-            hand_pose = str(pose[prefix + "pose"])
-            depth = float(0.7 * depths[0] + 0.3 * depths[2])
-            parts.append((min(7.0, depth + 5.0), "arm", (d, sh_joint, elbow, wrist, hand_pose, depth)))
+            # --- ARMS (l=-1, r=+1) ---
+            for idx_arm, d in enumerate((-1, 1)):
+                prefix = "lh_" if d == -1 else "rh_"
+                target = [float(pose[prefix + axis]) for axis in "xyz"]
+                (sh_joint, elbow, wrist), depths = projetar(d, *target, chest_yaw, lean, sh_local)
+                hand_pose = str(pose[prefix + "pose"])
+                depth = float(0.7 * depths[0] + 0.3 * depths[2])
+                parts.append((min(7.0, depth + 5.0), "arm", (d, sh_joint, elbow, wrist, hand_pose, depth)))
         # --- TORSO (z = 0) ---
         parts.append((0.0, "torso", None))
         # --- SCARF / RIBBONS behind/front depending on chest yaw ---
@@ -359,16 +364,19 @@ class NicoRig:
 
                 j_col = CYAN if ghost_mode else GOLD_SHIRT
                 j_sh = 0x117A99 if ghost_mode else ORANGE_SHADE
-                draw_path(canvas, j_col, [p_bl, p_tl, mid_top, p_tr, p_br, mid_bot], 5.2)
+                if hasattr(self, "draw_jersey"):
+                    self.draw_jersey(canvas, (p_tl,p_tr,p_bl,p_br), j_col,j_sh,lean,chest_yaw,t_s)
+                else:
+                    draw_path(canvas, j_col, [p_bl, p_tl, mid_top, p_tr, p_br, mid_bot], 5.2)
 
-                # Cel shadow on far side of torso
-                s_side = 1.0 if math.sin(math.radians(chest_yaw)) >= 0 else 1.0
-                draw_path(canvas, j_sh, [
-                    p_tr * 0.85 + p_tl * 0.15, p_tr, p_br, mid_bot,
-                    (p_bl + p_br) * 0.5 + np.array([18.0 * s_side, -22.0]),
-                ])
-                # White jersey side highlight
-                draw_line(canvas, WHITE, 4.5, p_bl * 0.8 + p_tl * 0.2, p_tl * 0.78 + p_bl * 0.22)
+                    # Cel shadow on far side of torso
+                    s_side = 1.0 if math.sin(math.radians(chest_yaw)) >= 0 else 1.0
+                    draw_path(canvas, j_sh, [
+                        p_tr * 0.85 + p_tl * 0.15, p_tr, p_br, mid_bot,
+                        (p_bl + p_br) * 0.5 + np.array([18.0 * s_side, -22.0]),
+                    ])
+                    # White jersey side highlight
+                    draw_line(canvas, WHITE, 4.5, p_bl * 0.8 + p_tl * 0.2, p_tl * 0.78 + p_bl * 0.22)
 
                 # Curved '#7' emblem horizontally projected along chest cylinder!
                 if not ghost_mode and GOLD_SHIRT == 0xFFD532:

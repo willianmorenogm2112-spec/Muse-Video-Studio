@@ -14,7 +14,7 @@ from anime_effects import (
     draw_ui_aura_and_lightning,
 )
 from camera_director import CameraState, evaluate_camera
-from character_engine import NicoRig, draw_rival_player
+from character_engine_v4 import NicoRigV4 as NicoRig, draw_rival_player
 from environment_engine import (
     draw_bleachers_and_crowd,
     draw_foreground_parallax,

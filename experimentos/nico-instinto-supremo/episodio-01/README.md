@@ -47,11 +47,11 @@ Os braços são calculados no espaço do tórax antes da projeção em tela. As 
 
 O desenho de mãos é compartilhado pelos adversários e por Nico. A torcida tem um ciclo de movimento próprio. O enquadramento desloca a escola, a arquibancada e o piso em velocidades diferentes. A montagem mantém o tempo da gravação original.
 
-[Comparação em movimento](Comparativo.mp4) com a versão anterior fb0a717. Para repetir o teste com outra versão local, execute `python comparar.py caminho-do-video-anterior.mp4`. O vídeo lado a lado é silencioso e mantém a velocidade original dos trechos.
+[Comparação em movimento](Comparativo.mp4) com a versão anterior 705cb99. Para repetir o teste com outra versão local, execute `python comparar.py caminho-do-video-anterior.mp4`. O vídeo lado a lado é silencioso e mantém a velocidade original dos trechos.
 
 ## Apoio e arremesso
 
-O comparativo mostra o arremesso, a curva, o cerco, a transformação, o recuo e a conversa final. O módulo compartilhado `apoio.py` controla os dois braços dos rivais e a projeção dos joelhos. Os pés usam alvos definidos por pose. Durante o salto, a altura controla a passagem para a rotação livre. Para validar os controles, rode `python -m unittest discover -s ../v2/src`.
+O comparativo mostra o desafio, a surpresa, a transformação, as esquivas e o passo final. O módulo compartilhado `apoio.py` controla os dois braços dos rivais e a projeção dos joelhos. Os pés usam alvos definidos por pose. Durante o salto, a altura controla a passagem para a rotação livre. Para validar os controles, rode `python -m unittest discover -s ../v2/src`.
 
 ## Edição de câmera
 
@@ -69,3 +69,11 @@ O comparativo mostra o arremesso, a curva, o cerco, a transformação, o recuo e
 | 57,24 s | Divisão diagonal | Reunir os dois jogadores antes da resposta |
 
 A vista superior é um desenho esquemático animado. A posição do jogador e a trajetória são compostas para esse ângulo em cortes.py. Os planos frontais continuam usando o esqueleto articulado. A montagem mantém a duração e a narração anteriores. Os efeitos novos estão na mixagem de som.py.
+
+## V4 integrada
+
+O controlador em [character_engine_v4.py](../v2/src/character_engine_v4.py) transforma a pose recebida em alvos para quadril, coluna, cabeça e mãos. O campo action_frame segue o tempo da biblioteca de poses. A interpolação usa PCHIP e a simulação reinicia quando há descontinuidade na sequência de quadros. O renderer usa as juntas resolvidas pela física e reaproveita o traço original. A camisa usa uma malha de 9 linhas e 5 colunas com 64 triângulos. Os membros continuam articulados por segmentos.
+
+Os testes de integração conferem o controlador, a malha, a faixa em repouso e em movimento, a posição da cabeça no salto e a independência da posição inicial após um corte. Execute a partir desta pasta com `python -m unittest discover -s ../v2/src`.
+
+Para reproduzir a comparação, extraia o MP4 anterior do commit 705cb99 com `git archive` ou use um segundo clone para preservar o vídeo atual. O comparativo é silencioso a 60 fps. O filme mantém a mixagem do episódio.
