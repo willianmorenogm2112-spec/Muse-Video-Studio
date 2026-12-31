@@ -1,0 +1,98 @@
+{
+  "video": "C:\\Users\\willi\\OneDrive\\Área de Trabalho\\Projetos\\Inovation\\output\\nico-poderes\\queimada-v2\\out\\Instinto-Supremo-V2.mp4",
+  "width": 1080,
+  "height": 1920,
+  "fps": 60,
+  "frames": 720,
+  "duration_s": 12.0,
+  "audio_sample_rate": 48000,
+  "audio_channels": 2,
+  "audio_loudness": {
+    "input_i": "-14.04",
+    "input_tp": "-2.03",
+    "input_lra": "4.10",
+    "input_thresh": "-24.39",
+    "output_i": "-24.90",
+    "output_tp": "-12.91",
+    "output_lra": "2.50",
+    "output_thresh": "-35.16",
+    "normalization_type": "dynamic",
+    "target_offset": "0.90"
+  },
+  "static_frames_diff_lt_0_25": 0,
+  "max_hold_frames": 0,
+  "mean_frame_diff": 16.245,
+  "min_frame_diff": 1.449,
+  "comparison_measurement": {
+    "sampling_fps": 30,
+    "method": "fps=30 explicitly before 180x320 resize",
+    "tracks": {
+      "V1": {
+        "duracao_s": 12.0,
+        "frames": 360,
+        "cortes_detectados": 22,
+        "cortes_por_min": 110.0,
+        "plano_mediano_s": 0.43,
+        "plano_max_s": 1.67,
+        "pct_frames_movimento_visivel_diff_gt1": 100.0,
+        "maior_trecho_quase_estatico_s": 0.0,
+        "micro_eventos_por_s": 3.42,
+        "diff_medio": 14.08,
+        "audio": {
+          "lufs_integrado": "-9.96",
+          "true_peak_dbtp": "-0.22",
+          "lra": "2.70",
+          "silencios_gt_0.22s": 0,
+          "maior_silencio_s": 0,
+          "silencios": []
+        }
+      },
+      "Nico 2.5D V2": {
+        "duracao_s": 12.0,
+        "frames": 360,
+        "cortes_detectados": 19,
+        "cortes_por_min": 95.0,
+        "plano_mediano_s": 0.4,
+        "plano_max_s": 2.3,
+        "pct_frames_movimento_visivel_diff_gt1": 100.0,
+        "maior_trecho_quase_estatico_s": 0.0,
+        "micro_eventos_por_s": 3.67,
+        "diff_medio": 19.27,
+        "audio": {
+          "lufs_integrado": "-14.04",
+          "true_peak_dbtp": "-2.03",
+          "lra": "4.10",
+          "silencios_gt_0.22s": 1,
+          "maior_silencio_s": 0.23,
+          "silencios": [
+            {
+              "inicio": 5.034292,
+              "dur": 0.23
+            }
+          ]
+        }
+      },
+      "reference": {
+        "duracao_s": 44.97,
+        "frames": 1349,
+        "cortes_detectados": 59,
+        "cortes_por_min": 78.7,
+        "plano_mediano_s": 0.33,
+        "plano_max_s": 3.43,
+        "pct_frames_movimento_visivel_diff_gt1": 99.9,
+        "maior_trecho_quase_estatico_s": 0.03,
+        "micro_eventos_por_s": 3.83,
+        "diff_medio": 30.12,
+        "audio": {
+          "lufs_integrado": "-14.10",
+          "true_peak_dbtp": "-1.40",
+          "lra": "1.50",
+          "silencios_gt_0.22s": 0,
+          "maior_silencio_s": 0,
+          "silencios": []
+        }
+      }
+    },
+    "warning": "Previous run counted 60-fps frames as 30, doubling measured duration and shot lengths. Values here are remeasured at explicit 30 fps."
+  }
+}

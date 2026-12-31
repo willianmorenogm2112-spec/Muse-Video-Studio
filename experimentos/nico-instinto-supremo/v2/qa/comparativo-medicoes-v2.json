@@ -1,0 +1,90 @@
+{
+  "method": {
+    "temporal_sampling": "FFmpeg fps=30 before resize",
+    "frame_size_px": [
+      180,
+      320
+    ],
+    "motion_cut_threshold": 16,
+    "warning": "Frame difference measures visual change. It does not judge anatomy, narrative clarity, acting, or perceived smoothness."
+  },
+  "comparison": [
+    {
+      "label": "V1",
+      "file": "Instinto-Supremo.mp4",
+      "motion": {
+        "duracao_s": 12.0,
+        "frames": 360,
+        "cortes_detectados": 22,
+        "cortes_por_min": 110.0,
+        "plano_mediano_s": 0.43,
+        "plano_max_s": 1.67,
+        "pct_frames_movimento_visivel_diff_gt1": 100.0,
+        "maior_trecho_quase_estatico_s": 0.0,
+        "micro_eventos_por_s": 3.42,
+        "diff_medio": 14.08
+      },
+      "audio": {
+        "lufs_integrado": "-9.96",
+        "true_peak_dbtp": "-0.22",
+        "lra": "2.70",
+        "silencios_gt_0.22s": 0,
+        "maior_silencio_s": 0,
+        "silencios": []
+      }
+    },
+    {
+      "label": "Nico 2.5D V2",
+      "file": "Instinto-Supremo-V2.mp4",
+      "motion": {
+        "duracao_s": 12.0,
+        "frames": 360,
+        "cortes_detectados": 19,
+        "cortes_por_min": 95.0,
+        "plano_mediano_s": 0.4,
+        "plano_max_s": 2.3,
+        "pct_frames_movimento_visivel_diff_gt1": 100.0,
+        "maior_trecho_quase_estatico_s": 0.0,
+        "micro_eventos_por_s": 3.67,
+        "diff_medio": 19.27
+      },
+      "audio": {
+        "lufs_integrado": "-14.04",
+        "true_peak_dbtp": "-2.03",
+        "lra": "4.10",
+        "silencios_gt_0.22s": 1,
+        "maior_silencio_s": 0.23,
+        "silencios": [
+          {
+            "inicio": 5.034292,
+            "dur": 0.23
+          }
+        ]
+      }
+    },
+    {
+      "label": "Reference",
+      "file": "você prefere qual transformação 🥶 #anime #dragonball #goku (720p) (1).mp4",
+      "motion": {
+        "duracao_s": 44.97,
+        "frames": 1349,
+        "cortes_detectados": 59,
+        "cortes_por_min": 78.7,
+        "plano_mediano_s": 0.33,
+        "plano_max_s": 3.43,
+        "pct_frames_movimento_visivel_diff_gt1": 99.9,
+        "maior_trecho_quase_estatico_s": 0.03,
+        "micro_eventos_por_s": 3.83,
+        "diff_medio": 30.12
+      },
+      "audio": {
+        "lufs_integrado": "-14.10",
+        "true_peak_dbtp": "-1.40",
+        "lra": "1.50",
+        "silencios_gt_0.22s": 0,
+        "maior_silencio_s": 0,
+        "silencios": []
+      }
+    }
+  ]
+}

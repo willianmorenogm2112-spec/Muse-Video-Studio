@@ -15,7 +15,7 @@ Veja `WORKFLOW_TOOLS.md` para saber em que etapa usar cada repositório e skill.
 
 Para análise do seu canal, ideias, nicho e estilo, comece por `CONTENT_DIAGNOSIS.md`.
 
-## Estrutura
+## Nico: queimada 2.5D\n\nA versão 2.5D, seu render de 12 segundos, a revisão de qualidade e o roteiro do episódio completo estão em [experimentos/nico-instinto-supremo/v2](experimentos/nico-instinto-supremo/v2/README.md).\n\n## Estrutura
 
 - `channels/`: posicionamento, público, promessa e formatos de cada canal.
 - `research/`: playbook, pautas, resultados e fontes oficiais.
@@ -65,3 +65,4 @@ Antes o kit era só docs/templates. Agora tem motor Python testado:
 - Templates de canal: `channels/easter.md`, `channels/bugasse-template.md`, `channels/pombo.md`
 
 Detalhes em `docs/MOTOR-V2.md` e `RELATORIO-MELHORIA-V2.md`.
+
