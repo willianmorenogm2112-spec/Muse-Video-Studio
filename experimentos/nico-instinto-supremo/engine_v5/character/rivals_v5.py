@@ -89,6 +89,7 @@ def draw_rival_player_v5(
     eye_open: float = 1.0,
     viseme: str = "A",
     sun_rim: float = 0.45,
+    deferred_arm=None,
 ) -> Tuple[float, float]:
     """Draws redesigned V5.5 anime rival with real sprint locomotion, 360° back-view, visemes & solar rim light."""
     with PROFILER.track("character.rival_draw_v5"):
@@ -116,7 +117,7 @@ def draw_rival_player_v5(
             rp = float(run_phase)
             twist = 28.0 * math.sin(rp)
             lean = 26.0 + 5.0 * math.sin(rp * 2.0)
-            hip = np.array([0.0, -182.0 - 22.0 * abs(math.sin(rp))])
+            hip = np.array([0.0, -163.0 + 12.0 * math.cos(2 * rp)])
         else:
             twist = (1.0 - laugh_p) * (-28.0 + 56.0 * throw_p) + laugh_p * 4.0 * math.sin(t_s * 16.0)
             lean = (1.0 - laugh_p) * (-15.0 + 34.0 * throw_p) + laugh_p * (-4.0 + 5.5 * abs(math.sin(t_s * 12.0)))
@@ -130,8 +131,8 @@ def draw_rival_player_v5(
             h_pt = hip + np.array([d * 28.0, 0.0])
             if is_running:
                 ph_leg = float(run_phase) + (0.0 if d == 1 else math.pi)
-                stride_x = 108.0 * math.sin(ph_leg)
-                lift_y = -max(0.0, math.cos(ph_leg)) * 78.0
+                stride_x = 84.0 * math.sin(ph_leg)
+                lift_y = -max(0.0, math.cos(ph_leg)) ** 2 * 91.0 - 18.0 * math.sin(ph_leg) ** 4
                 foot = np.array([stride_x, lift_y])
                 f_roll = -28.0 * math.sin(ph_leg)
             else:
@@ -202,20 +203,37 @@ def draw_rival_player_v5(
                 elbow, hand, flex_a = _rival_arm_joints(shoulder, side, throw_p, laugh_p, t_s)
                 h_pose = ("throw" if throw_p > 0.72 else "grab") if side == 1 else "fist"
 
-            draw_deformable_limb(
-                canvas, shoulder, elbow, hand,
-                (17.0, 16.0, 14.5, 13.0), (13.2, 13.8, 11.8, 10.0),
-                base_col=skin, shade1_col=sh1, shade2_col=sh2,
-                rim_col=rim_col, rim_amt=rim_amt * 0.7,
-                flex_deg=flex_a, depth=side * 5.0,
-            )
-            slv_end = shoulder * 0.56 + elbow * 0.44
-            s_dir = unit2(slv_end - shoulder)
-            s_n = perp2(s_dir)
-            draw_path(canvas, j_base, [shoulder + s_n * 21, slv_end + s_n * 22, slv_end - s_n * 22, shoulder - s_n * 21], 3.6)
-            draw_oval(canvas, j_base, shoulder[0], shoulder[1], 19, 19)
-            draw_line(canvas, WHITE, 3.8, slv_end + s_n * 20, slv_end - s_n * 20)
-            draw_hand_v5(canvas, hand, hand - elbow, h_pose, float(side), skin, sh1, rim_col=rim_col, rim_amt=rim_amt * 0.7)
+            def paint_arm(elbow, hand, flex_a, h_pose, shoulder=shoulder, side=side):
+                draw_deformable_limb(
+                    canvas, shoulder, elbow, hand,
+                    (17.0, 16.0, 14.5, 13.0), (13.2, 13.8, 11.8, 10.0),
+                    base_col=skin, shade1_col=sh1, shade2_col=sh2,
+                    rim_col=rim_col, rim_amt=rim_amt * 0.7,
+                    flex_deg=flex_a, depth=side * 5.0,
+                )
+                slv_end = shoulder * 0.56 + elbow * 0.44
+                s_dir = unit2(slv_end - shoulder)
+                s_n = perp2(s_dir)
+                draw_path(canvas, j_base, [shoulder + s_n * 21, slv_end + s_n * 22, slv_end - s_n * 22, shoulder - s_n * 21], 3.6)
+                draw_oval(canvas, j_base, shoulder[0], shoulder[1], 19, 19)
+                draw_line(canvas, WHITE, 3.8, slv_end + s_n * 20, slv_end - s_n * 20)
+                draw_hand_v5(canvas, hand, hand - elbow, h_pose, float(side), skin, sh1, rim_col=rim_col, rim_amt=rim_amt * 0.7)
+
+            if deferred_arm is not None and side == 1:
+                def finish(target, shoulder=shoulder, paint=paint_arm):
+                    # Aim at the visible sleeve below the shoulder pivot.
+                    local = (np.asarray(target) - [x, y]) / scale + np.array([-6., 19.])
+                    rest = shoulder + np.array([36., 120.])
+                    goal = local - unit2(local - shoulder) * 18.
+                    e, w = tap_arm(shoulder, rest + reach_back * (goal - rest))
+                    canvas.save()
+                    canvas.translate(float(x), float(y))
+                    canvas.scale(scale, scale)
+                    paint(e, w, 45., "open")
+                    canvas.restore()
+                deferred_arm.append(finish)
+            else:
+                paint_arm(elbow, hand, flex_a, h_pose)
             if side == 1:
                 wr_r = hand + (hand - elbow) * 0.22
 
@@ -349,3 +367,12 @@ def draw_rival_player_v5(
         world_hand_y = y + (wr_r[1] - 16.0) * scale
         canvas.restore()
         return float(world_hand_x), float(world_hand_y)
+
+def tap_arm(root, target):
+    """Bounded reach with projected elbow foreshortening."""
+    delta = target - root
+    d = float(np.linalg.norm(delta))
+    axis = delta / d if d > 1e-6 else np.array([1., 0.])
+    half = min(d * .5, 75.95)
+    bend = np.array([-axis[1], axis[0]]) * math.sqrt(76.**2 - half**2)
+    return root + half * axis + bend * (.48 + .52 * half / 76.), root + 2 * half * axis

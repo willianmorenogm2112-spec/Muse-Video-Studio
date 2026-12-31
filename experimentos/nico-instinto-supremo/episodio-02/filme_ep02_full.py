@@ -278,11 +278,13 @@ def render_frame(i: int, use_gpu: bool = True) -> bytes:
             rx, vx = 1200.0 - 1320.0 * smootherstep(lt, 0.80, 1.56), -1.0
         else:
             rx, vx = -120.0 + 1280.0 * smootherstep(lt, 1.60, 2.38), 1.0
-        whip_blur = (0.015 * vx, 0.0)
+        speed = sin(pi * (lt % .8) / .8) ** 2
+        speedlines_gpu = .25 + .65 * speed
+        whip_blur = (0.012 * vx * speed, 0.0)
         set_cam(1.28 + 0.14 * sin(lt * 3.0), 540 + (rx - 540) * 0.22, 950, -6.0 * vx, dof=0.14, dim=0.25, ep=0.4)
         draw_superspeed_trails_v5(c, rx, 1400.0, vx, t, 0x38FF9C, 1.0)
         # REAL SPRINT LOCOMOTION CYCLE (alternating legs, leaning forward, foot smears!)
-        draw_rival_player_v5(c, rx, 1410.0, 1.48, 1, 0.82, 0.0, t, speech=0.0, run_phase=t * 22.0, facing_x=vx)
+        draw_rival_player_v5(c, rx, 1410.0, 1.48, 1, 0.82, 0.0, t, speech=0.0, run_phase=(rx * vx + 120.) / 131.0, facing_x=vx)
         draw_foreground_parallax(c, 1080, 1920, t, 95.0 * vx, 0.6, 0.0)
 
     elif t < 13.75:
@@ -331,13 +333,22 @@ def render_frame(i: int, use_gpu: bool = True) -> bytes:
         elif t < 20.45: nx, ny, pf = 540.0, 1250.0, 523
         else: nx, ny, pf = 635.0, 1395.0, 652
 
-        set_cam(1.24 + 0.20 * smootherstep(t, 17.3, 22.4), 540, 940, -6.5 + 12.0 * smootherstep(t, 17.5, 21.8), dof=0.14, dim=0.48, ep=0.95, ix=nx, scorch=tuple(scorch), pitch=0.35)
+        set_cam(1.01 + 0.10 * smootherstep(t, 17.3, 22.4), 540 + .44 * (nx - 540), 940, -6.5 + 12.0 * smootherstep(t, 17.5, 21.8), dof=0.14, dim=0.48, ep=0.95, ix=nx, scorch=tuple(scorch), pitch=0.35)
         draw_rival_player_v5(c, 405.0, 1415.0, 1.40, 1, 0.88, 0.0, t, speech=0.0, back_view=(t >= 20.45))
-        ps = D.pose_eval.sample(pf)
+        age = max(0., t - min(20.45, 17.45 + int(max(0., t - 17.45))))
+        settle = sin(12 * age) * exp(-4 * age)
+        direction = 1 if pf in (557, 652) else -1
+        nx += direction * 32 * settle
+        if pf == 523:
+            ny -= 85 * sin(pi * age)
+        ps = D.pose_eval.sample(pf).copy()
+        ps["spine_lean"] += direction * 17 * settle
+        ps["head_yaw"] -= direction * 14 * sin(5 * age)
+        apply_motion_primitive(ps, "breathing", (t * .6) % 1., .65)
         ps["mood"] = "smug" if t >= 20.45 else "confident"
         ps["rh_pose"] = "point" if t >= 20.45 else "energy"
         ph = NICO.step_physics((nx, ny), ps, t, 7.5, 4.0)
-        draw_golden_aura_v5(c, nx, ny, 0.95, t)
+        draw_golden_aura_v5(c, nx, ny, 0.54 + .41 * exp(-5 * age), t)
         NICO.draw(c, (nx, ny), ps, ph, ui_power=0.0, eye_open=1.0, mouth_open=m_open if t > 18.8 else 0.0, viseme=m_vis, sun_rim=1.0, t_s=t, font_fn=D._font)
         flash_val = max(
             draw_teleport_flash_v5(c, 240.0, 1120.0, t, 17.45),
@@ -416,26 +427,33 @@ def render_frame(i: int, use_gpu: bool = True) -> bytes:
         ui_grade = 0.30
         set_cam(1.52 + 0.18 * u, 540, 910, -2.0, dof=0.16, dim=0.30, ep=0.7, ix=655.0, scorch=((655.0, 1405.0),))
         # Rival #1 stands completely BACK-VIEW facing away!
-        draw_rival_player_v5(c, 395.0, 1425.0, 1.54, 1, 0.18, 0.0, t, back_view=True, reach_back=0.0)
+        arm = []
+        draw_rival_player_v5(c, 295.0, 1425.0, 1.54, 1, 0.18, 0.0, t, back_view=True, reach_back=smootherstep(t, 39.16, 39.38), deferred_arm=arm)
         ps = D.pose_eval.sample(652)
         ps["mood"] = "smug"
         ps["rh_pose"] = "point"
         ps["rh_x"], ps["rh_y"], ps["rh_z"] = 135.0, 10.0, 65.0
         ph = NICO.step_physics((655.0, 1395.0), ps, t, 5.5, 2.5)
         draw_golden_aura_v5(c, 655.0, 1395.0, 0.85, t)
-        NICO.draw(c, (655.0, 1395.0), ps, ph, ui_power=0.0, eye_open=1.0, mouth_open=m_open, viseme=m_vis, sun_rim=0.9, t_s=t, font_fn=D._font)
+        anchors = NICO.draw(c, (655.0, 1395.0), ps, ph, ui_power=0.0, eye_open=1.0, mouth_open=m_open, viseme=m_vis, sun_rim=0.9, t_s=t, font_fn=D._font)
+        arm[0](anchors["near_shoulder"])
         flash_val = draw_teleport_flash_v5(c, 655.0, 1120.0, t, 38.10, GOLD_ACCENT, 0.32)
 
     elif t < 40.20:
         # "PEGO!" — Sakuga snap: Rival #1 stays BACK-VIEW and casually extends his arm straight onto Nico's shoulder!
         u = sakuga_snap((t - 39.35) / 0.85, hold_in=0.08, overshoot=1.12)
-        set_cam(1.98 + 0.25 * clamp(u, 0.0, 1.0), 540, 895, 4.5, dof=0.22, dim=0.15)
-        draw_rival_player_v5(c, 405.0, 1425.0, 1.56, 1, 0.25, 0.0, t, back_view=True, reach_back=clamp(u, 0.0, 1.0))
-        ps = D.pose_eval.sample(104)
+        set_cam(1.53 + 0.15 * clamp(u, 0.0, 1.0), 552, 925, 4.5, dof=0.22, dim=0.15)
+        arm = []
+        draw_rival_player_v5(c, 295.0, 1425.0, 1.56, 1, 0.25, 0.0, t, back_view=True, reach_back=smootherstep(t, 39.16, 39.38), deferred_arm=arm)
+        ps = D.pose_eval.sample(104).copy()
+        ps.update(lh_x=-88., lh_y=135., lh_z=32., squash_y=.99)
+        dt = t - 39.35
+        ps["spine_lean"] += 15 * sin(15 * dt) * exp(-5 * dt)
         ps["mood"] = "surprise"
         apply_motion_primitive(ps, "surprise_react", clamp(u, 0.0, 1.0), 1.0)
         ph = NICO.step_physics((645.0, 1395.0), ps, t, 0.5, 0.0)
-        NICO.draw(c, (645.0, 1395.0), ps, ph, ui_power=0.0, eye_open=1.0, sweat=1.0, sun_rim=0.5, t_s=t, font_fn=D._font)
+        anchors = NICO.draw(c, (645.0, 1395.0), ps, ph, ui_power=0.0, eye_open=1.0 - .82 * exp(-((dt - .08)/.044)**2), sweat=1.0, sun_rim=0.5, t_s=t, font_fn=D._font)
+        arm[0](anchors["near_shoulder"])
         draw_ground_shockwave_v5(c, 560.0, 1020.0, t, 39.35, 0xFF4258, 0.50, 420.0)
 
     elif t < 44.75:

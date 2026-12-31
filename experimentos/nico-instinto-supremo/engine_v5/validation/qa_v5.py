@@ -21,7 +21,7 @@ sys.path.insert(0, str(ROOT_EXP / "v2" / "src"))
 from engine_v5.animation.motion_library import MOTION_PRIMITIVES, apply_motion_primitive
 from engine_v5.cameras.cinematography import SHOT_PRESETS, CameraRigV5, evaluate_transformation_v5
 from engine_v5.character.nico_v5 import NicoCharacterV5
-from engine_v5.character.rivals_v5 import draw_rival_player_v5
+from engine_v5.character.rivals_v5 import draw_rival_player_v5, tap_arm
 from engine_v5.core.colors import energy_transition_rgb, get_nico_palette
 from engine_v5.core.math_utils import PROFILER
 from engine_v5.facial_animation.face_v5 import EXPRESSIONS, draw_nico_head_v5
@@ -29,6 +29,19 @@ from engine_v5.hands.hand_library import HAND_POSES, draw_hand_v5
 from engine_v5.inverse_kinematics.ik_solver import solve_arm_3d, solve_fabrik_2d, solve_leg_2d
 from engine_v5.mesh_deformation.deformer import validate_mesh_triangles
 from pose_library import PoseEvaluator, get_instinto_keyframes
+
+
+class ContactTests(unittest.TestCase):
+    def test_tap_tracks_moving_target_without_overstretch(self):
+        root = np.array([42., -305.])
+        for x in np.linspace(0., 205., 120):
+            target = root + np.array([x, 15 * math.sin(x / 25)])
+            elbow, wrist = tap_arm(root, target)
+            self.assertTrue(np.isfinite(elbow).all())
+            for bone in (elbow - root, wrist - elbow):
+                self.assertLessEqual(np.linalg.norm(bone), 76.00001)
+            if np.linalg.norm(target - root) <= 151.9:
+                np.testing.assert_allclose(wrist, target)
 
 
 class TestNicoEngineV5(unittest.TestCase):

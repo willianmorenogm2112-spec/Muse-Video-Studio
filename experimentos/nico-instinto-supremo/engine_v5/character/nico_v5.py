@@ -399,6 +399,9 @@ class NicoCharacterV5:
 
             head_world = world_hip + rot2(roll) @ (skel.head_base * np.array([sx, sy]) * self.scale)
             return {
+                "near_shoulder": min(
+                    (world_hip + rot2(roll) @ (a["shoulder"] * np.array([sx, sy]) * self.scale)
+                     for a in skel.arms.values()), key=lambda pt: pt[0]),
                 "hip_world": world_hip,
                 "head_world": head_world,
                 "chest_world": world_hip + rot2(roll) @ (skel.chest * np.array([sx, sy]) * self.scale),
