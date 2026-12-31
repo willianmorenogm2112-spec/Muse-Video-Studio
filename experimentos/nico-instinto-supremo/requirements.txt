@@ -1,0 +1,4 @@
+numpy
+opencv-python
+scipy
+skia-python==144.1
