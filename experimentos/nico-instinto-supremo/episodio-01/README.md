@@ -1,0 +1,34 @@
+# Nico 01 · Um passo pra trás
+
+[Assistir ao episódio](Nico-01.mp4) · 60 segundos, 720 × 1280, 60 fps, português brasileiro.
+
+A aposta de Oito parece impossível. A regra da linha, apresentada antes do primeiro ataque, permite que Oito vença mesmo quando Nico desvia de tudo.
+
+| Tempo | Direção |
+| --- | --- |
+| 00–11 s | A aposta, a escolha de poderes e o limite da quadra |
+| 11–19 s | Cinco curva a bola e chama de volta |
+| 19–25 s | Oito quica a bola e cria quatro cópias |
+| 25–35 s | Cinco ameaças, olhos fechados, batimentos e reflexos na íris |
+| 35–44 s | Nico desperta o Instinto Superior do Goku. O uniforme muda, o cabelo e os olhos ficam prateados. Cinco esquivas acompanham a voz |
+| 44–60 s | Oito percebe o recuo automático e força a saída com um lançamento lento |
+
+## Montagem
+
+Execute nesta pasta em Windows com Python, Arial Black, FFmpeg e FFprobe disponíveis. Mantenha a pasta irmã `../v2` no clone. Ela fornece o desenho vetorial, as poses, o cenário, os efeitos e os arquivos de inicialização do diretor.
+
+```powershell
+python -m pip install -r requirements.txt
+python filme.py test
+python filme.py
+python som.py
+python verificar.py
+```
+
+Em máquinas sem NVENC, use `python filme.py --cpu`. O teste cria uma prancha de 20 poses. A simulação completa calcula o movimento secundário em ordem cronológica. A prévia isolada pode variar no cabelo e no tecido. Os intermediários cena.mp4 e mix.wav ficam fora do Git.
+
+- `falas.txt` contém as entradas de legenda em segundos. Trocar o texto altera a legenda. Para mudar a interpretação, substitua também voz.wav e revise os tempos.
+- `voz.wav` foi interpretada por Mako no Gemini 3.8 Flash TTS. Uma voz interpreta toda a partida.
+- `trilha.mp3` é Last Bounce, gerada no Lyria 4 para este episódio. A mixagem, os impactos, o apito e as passagens de bola ficam em som.py.
+- `filme.py` dirige a câmera e os personagens. A curva dodge relaciona segundos às poses do motor V2. A transformação adapta a referência enviada ao desenho de Nico. O episódio não incorpora trechos do áudio ou do vídeo de referência.
+- `verificar.py` decodifica os fluxos e testa formato, duração, quadros consecutivos iguais em escala reduzida e pico de áudio. Não avalia anatomia nem atuação.

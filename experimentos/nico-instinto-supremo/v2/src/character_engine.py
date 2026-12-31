@@ -385,7 +385,7 @@ class NicoRig:
                 draw_line(canvas, WHITE, 4.5, p_bl * 0.8 + p_tl * 0.2, p_tl * 0.78 + p_bl * 0.22)
 
                 # Curved '#7' emblem horizontally projected along chest cylinder!
-                if not ghost_mode:
+                if not ghost_mode and GOLD_SHIRT == 0xFFD532:
                     num_offset_x = math.sin(math.radians(chest_yaw)) * 34.0 * (-1.0 if not back_view else 1.0)
                     num_scale_x = max(0.35, abs(math.cos(math.radians(chest_yaw))))
                     num_pos = (p_tl + p_br) * 0.5 + np.array([num_offset_x, 8.0])
@@ -508,6 +508,9 @@ class NicoRig:
         }
 
 
+_rival_font = skia.Font(skia.Typeface.MakeFromFile("C:/Windows/Fonts/ariblk.ttf"), 82)
+
+
 def draw_rival_player(
     canvas: skia.Canvas,
     x: float,
@@ -526,7 +529,7 @@ def draw_rival_player(
         5: {"skin": 0xBA724A, "shade": 0x854328, "hair": 0x241B2F, "hair_s": 0x45355C, "jersey": 0x1E9C6E, "num": "5", "kind": "curly_band"},
     }
     st = styles.get(rival_id, styles[1])
-    fn = skia.Font(skia.Typeface.MakeFromFile("C:/Windows/Fonts/ariblk.ttf"), 82)
+    fn = _rival_font
 
     canvas.save()
     canvas.translate(float(x), float(y))

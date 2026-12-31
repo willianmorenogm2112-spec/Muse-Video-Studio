@@ -12,6 +12,7 @@ INK = 0x131333
 SKIN = 0xFFB481
 SKIN_SHADE = 0xD26D56
 SKIN_LIGHT = 0xFFE6BA
+SILVER_EYES = False
 HAIR_BASE = 0x232145
 HAIR_MID = 0x45417A
 HAIR_TOP = 0x8984BC
@@ -150,6 +151,10 @@ def draw_anime_eye(
     mid_iris = mix_rgb(0x18689E, 0x4CEAFF, ui_power)
     lower_glow = mix_rgb(0x3DB9DF, 0xDDFEFF, ui_power)
 
+    if SILVER_EYES:
+        outer_iris = mix_rgb(0x361822, 0x364261, ui_power)
+        mid_iris = mix_rgb(0x904B22, 0xB5C9E2, ui_power)
+        lower_glow = mix_rgb(0xFFC556, WHITE, ui_power)
     draw_oval(canvas, outer_iris, lx, 2.0 + ly, iris_r_x, iris_r_y)
     draw_oval(canvas, mid_iris, lx, 6.0 + ly, iris_r_x * 0.84, iris_r_y * 0.80)
     draw_oval(canvas, lower_glow, lx, 12.0 + ly, iris_r_x * 0.68, iris_r_y * 0.45)
