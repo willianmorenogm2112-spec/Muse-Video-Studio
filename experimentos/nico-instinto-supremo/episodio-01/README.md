@@ -13,6 +13,12 @@ A aposta de Oito parece impossível. A regra da linha, apresentada antes do prim
 | 35–44 s | Nico desperta o Instinto Superior do Goku. O uniforme muda, o cabelo e os olhos ficam prateados. Cinco esquivas acompanham a voz |
 | 44–60 s | Oito percebe o recuo automático e força a saída com um lançamento lento |
 
+## Revisão da abertura
+
+![Esquivas e aposta](gancho.jpg)
+
+A aposta começa sobre duas esquivas do Nico já transformado. A tomada de voz aprovada continua intacta. Os controles de gestos, piscadas e abertura da boca estão no [motor compartilhado](../v2/src/atuacao.py). Consulte o [guia da série](../PADRAO-NICO.md) antes do próximo episódio.
+
 ## Montagem
 
 Execute nesta pasta em Windows com Python, Arial Black, FFmpeg e FFprobe disponíveis. Mantenha a pasta irmã `../v2` no clone. Ela fornece o desenho vetorial, as poses, o cenário, os efeitos e os arquivos de inicialização do diretor.
@@ -20,15 +26,19 @@ Execute nesta pasta em Windows com Python, Arial Black, FFmpeg e FFprobe dispon�
 ```powershell
 python -m pip install -r requirements.txt
 python filme.py test
-python filme.py
-python som.py
-python verificar.py
+python montar.py
 ```
 
-Em máquinas sem NVENC, use `python filme.py --cpu`. O teste cria uma prancha de 20 poses. A simulação completa calcula o movimento secundário em ordem cronológica. A prévia isolada pode variar no cabelo e no tecido. Os intermediários cena.mp4 e mix.wav ficam fora do Git.
+Em máquinas sem NVENC, use `python montar.py --cpu`. O teste cria uma prancha de 20 poses. O montador distribui os planos entre quatro processos e calcula o movimento secundário em ordem dentro de cada trecho. A versão sequencial usa filme.py, som.py e verificar.py, nessa ordem, com continuidade de física entre os cortes. A prévia isolada pode variar no cabelo e no tecido. Os intermediários cena.mp4 e mix.wav ficam fora do Git.
 
 - `falas.txt` contém as entradas de legenda em segundos. Trocar o texto altera a legenda. Para mudar a interpretação, substitua também voz.wav e revise os tempos.
 - `voz.wav` foi interpretada por Mako no Gemini 3.8 Flash TTS. Uma voz interpreta toda a partida.
 - `trilha.mp3` é Last Bounce, gerada no Lyria 4 para este episódio. A mixagem, os impactos, o apito e as passagens de bola ficam em som.py.
 - `filme.py` dirige a câmera e os personagens. A curva dodge relaciona segundos às poses do motor V2. A transformação adapta a referência enviada ao desenho de Nico. O episódio não incorpora trechos do áudio ou do vídeo de referência.
 - `verificar.py` decodifica os fluxos e testa formato, duração, quadros consecutivos iguais em escala reduzida e pico de áudio. Não avalia anatomia nem atuação.
+
+## Revisão de movimento
+
+Para testar um trecho, use os limites da lista `cuts` em montar.py. Por exemplo, `python filme.py parte 0 315` refaz a abertura. Depois de um render completo, `python montar.py --juntar` reutiliza as partes locais. Se houver mudanças no motor compartilhado, rode a montagem completa para evitar misturar versões.
+
+Os braços são calculados no espaço do tórax antes da projeção em tela. As passagens de bola usam rastros nas bordas. A câmera acompanha o quique, o recuo e a rotação do salto. O arquivo [PADRAO-NICO.md](../PADRAO-NICO.md) descreve a aplicação desses controles em novas cenas.

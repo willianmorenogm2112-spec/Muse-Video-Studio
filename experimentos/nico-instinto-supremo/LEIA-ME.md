@@ -1,4 +1,7 @@
 # Nico · Instinto Supremo
+
+Para episódios novos, siga o [padrão de direção da série](PADRAO-NICO.md) e use o [episódio 01](episodio-01/README.md) como base.
+
 Teste original de 12 segundos em 720 × 1280, 60 quadros por segundo.
 
 ## Reprodução

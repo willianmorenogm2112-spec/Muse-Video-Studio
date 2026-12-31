@@ -5,6 +5,7 @@ import math
 from typing import Dict, Sequence
 
 import numpy as np
+from bracos import projetar
 import skia
 
 from facial_animation import draw_line, draw_nico_head, draw_oval, draw_path, make_paint, mix_rgb
@@ -318,18 +319,12 @@ class NicoRig:
 
         # --- ARMS (l=-1, r=+1) ---
         for idx_arm, d in enumerate((-1, 1)):
-            sh_off, z_sh = _proj3(d * 50.0, 8.0, 0.0, chest_yaw)
-            sh_joint = sh_local + sh_off
-            hx = float(pose["lh_x"] if d == -1 else pose["rh_x"])
-            hy = float(pose["lh_y"] if d == -1 else pose["rh_y"])
-            hz = float(pose["lh_z"] if d == -1 else pose["rh_z"])
-            hand_off, z_hand = _proj3(hx, hy, hz, chest_yaw * 0.72)
-            hand_target = sh_local + _rot2(lean * 0.8) @ hand_off
-            elbow_bend = float(d) if abs(chest_yaw) < 35.0 else (1.0 if chest_yaw >= 0 else -1.0)
-            elbow, wrist = solve_ik_2d(sh_joint, hand_target, 82.0, 76.0, bend_sign=elbow_bend, soft_margin=0.04)
-            hand_pose = str(pose["lh_pose"] if d == -1 else pose["rh_pose"])
-            parts.append((0.5 * (z_sh + z_hand) + 2.0, "arm", (d, sh_joint, elbow, wrist, hand_pose, sh_off)))
-
+            prefix = "lh_" if d == -1 else "rh_"
+            target = [float(pose[prefix + axis]) for axis in "xyz"]
+            (sh_joint, elbow, wrist), depths = projetar(d, *target, chest_yaw, lean, sh_local)
+            hand_pose = str(pose[prefix + "pose"])
+            depth = float(0.7 * depths[0] + 0.3 * depths[2])
+            parts.append((min(7.0, depth + 5.0), "arm", (d, sh_joint, elbow, wrist, hand_pose, depth)))
         # --- TORSO (z = 0) ---
         parts.append((0.0, "torso", None))
         # --- SCARF / RIBBONS behind/front depending on chest yaw ---
@@ -404,8 +399,8 @@ class NicoRig:
                 draw_line(canvas, CYAN, 24.0, p_tl * 0.86 + sh_local * 0.14 - np.array([0, 4]), p_tr * 0.86 + sh_local * 0.14 - np.array([0, 4]))
 
             elif kind == "arm":
-                d, sj, elbow, wrist, hand_pose, _ = payload
-                far_arm = (d * math.sin(math.radians(chest_yaw)) < -0.25)
+                d, sj, elbow, wrist, hand_pose, depth = payload
+                far_arm = depth < -8
                 arm_c = 0x2299C9 if ghost_mode else (SKIN_SHADE if far_arm else SKIN)
                 arm_s = 0x0B5675 if ghost_mode else SKIN_SHADE
                 slv_c = 0x2E9CD6 if ghost_mode else (ORANGE_SHADE if far_arm else GOLD_SHIRT)
@@ -433,8 +428,10 @@ class NicoRig:
 
                 _draw_tapered_limb(canvas, sj, elbow, 18.0, 14.0, arm_c, arm_s, rim_col, rim_amt)
                 _draw_tapered_limb(canvas, elbow, wrist, 14.5, 11.0, arm_c, arm_s, rim_col, rim_amt)
+                draw_oval(canvas, arm_c, elbow[0], elbow[1], 14, 14)
                 # Sleek tapered short jersey sleeve emerging smoothly from shoulder
-                slv_end = sj * 0.64 + elbow * 0.36
+                slv_end = sj * 0.58 + elbow * 0.42
+                draw_oval(canvas, slv_c, sj[0], sj[1], 21, 21, 4.2)
                 slv_dir = slv_end - sj
                 slv_n = np.array([-slv_dir[1], slv_dir[0]]) / max(1e-4, float(np.linalg.norm(slv_dir)))
                 draw_path(
@@ -442,6 +439,7 @@ class NicoRig:
                     [sj + slv_n * 21, slv_end + slv_n * 23, slv_end - slv_n * 23, sj - slv_n * 21],
                     4.2,
                 )
+                draw_oval(canvas, slv_c, sj[0], sj[1], 20, 20)
                 draw_line(canvas, WHITE, 4.5, slv_end + slv_n * 21, slv_end - slv_n * 21)
                 # Glowing cyan wristband
                 wb0 = elbow * 0.25 + wrist * 0.75
@@ -520,6 +518,7 @@ def draw_rival_player(
     throw_p: float,
     laugh_p: float = 0.0,
     t_s: float = 0.0,
+    speech: float | None = None,
 ) -> tuple[float, float]:
     """Draws expressive anime rival players (#1, #8, #5) throwing/mocking in 3/4 view. Returns ball hand xy."""
     # Rival color/hair identities matching sports dodgeball anime rivals
@@ -606,7 +605,8 @@ def draw_rival_player(
             draw_oval(canvas, INK, ex + 4, 8, 12, 15)
             draw_oval(canvas, WHITE, ex, 1, 5, 6)
             draw_line(canvas, INK, 6.5, (ex - d * 24, -22 + d * 8), (ex + d * 22, -26 - d * 6))
-        draw_oval(canvas, 0x8F1D37, 10, 56, 24, 16, 3.8)
+        opening = 16 if speech is None else 2 + 16 * speech
+        draw_oval(canvas, 0x8F1D37, 10, 56, 24, opening, 3.8)
         draw_path(canvas, WHITE, [(-8, 46), (28, 46), (24, 53), (-6, 53)])
 
     # Hair & sweatband per rival (crisp sculpted anime hair, never plain spikes/circles)

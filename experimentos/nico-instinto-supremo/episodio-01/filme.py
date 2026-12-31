@@ -31,7 +31,17 @@ face.HAIR_UI_BASE, face.HAIR_UI_MID = 0x97A5C8, 0xE4EBFF
 colors = "GOLD_SHIRT ORANGE_SHADE PANTS_BASE PANTS_SHADE PANTS_STRIPE".split()
 base = [getattr(ch, k) for k in colors]
 battle = [0x2155BC, 0x13285D, 0xFF8C16, 0xDF4812, 0xFFB237]
+from impactos import onda, passagem
+from atuacao import gesto, piscar, envelope, pulso
+
 sr, v = read("voz.wav")
+voz = envelope(v, sr)
+
+
+def fala(t):
+    return float(voz[min(round(t * 60), len(voz) - 1)])
+
+
 subs = [
     (float(a), b.upper())
     for a, b in (
@@ -90,7 +100,7 @@ def nico(c, t, f, power, eye=1, step=0):
     for k, val in D.poses[a].items():
         if type(val) == float:
             ps[k] = val * (1 - u) + D.poses[a + 1][k] * u
-    if t < 5 or 27 < t < 39:
+    if t < 5.25 or 27 < t < 39:
         ps["mood"] = "focused"
     if t > 52:
         ps["mood"] = "shocked"
@@ -100,12 +110,47 @@ def nico(c, t, f, power, eye=1, step=0):
     ps["rf_x"] += step * 154
     ps["rf_y"] -= sin(step * pi) * 46
     ps["hip_x"] += step * 85
+    descanso = max(
+        pulso(t, 3.42, 1.55),
+        pulso(t, 28.9, 2.7),
+        pulso(t, 37.84, 1.12),
+        pulso(t, 51.32, 1.35),
+    )
+    for lado, mao in [(-1, "lh_"), (1, "rh_")]:
+        ps[mao + "y"] += descanso * (50 + lado * 14)
+        ps[mao + "x"] -= descanso * lado * 29
+        ps[mao + "z"] += descanso * lado * 13
+    for beat in [
+        (3.12, 3.96, 5.2, 1),
+        (13.42, 14.43, 15.16, -1),
+        (16.36, 16.89, 17.92, 1),
+        (23.26, 23.95, 24.99, -1),
+        (26, 27.86, 29.64, 1, 0.5),
+        (35.52, 36.57, 37.91, -1, 0.8),
+        (46.22, 47.77, 48.12, -1),
+        (50.8, 52, 53.42, -1),
+        (55.62, 56.44, 57.18, 1),
+        (57.18, 57.94, 58.42, -1),
+    ]:
+        gesto(ps, t, *beat)
+    eye *= piscar(
+        t, [3.36, 4.84, 14.12, 17.32, 23.51, 26.41, 43.77, 50.87, 52.64, 55.93, 57.23]
+    )
     root = (540, 1405)
-    ph = D.rig.step_physics(root, ps, t, power * 8, 4 * sin(5 * t))
-    i = int(t * sr)
+    ph = D.rig.step_physics(
+        root,
+        ps,
+        t,
+        power * 8,
+        4 * sin(5 * t),
+    )
     mouth = (
-        min(1, np.max(np.abs(v[i : i + 800]), initial=0) / 6500)
-        if t < 5 or 14 < t < 15 or 23 < t < 25 or 50 < t < 54.4 or 55.6 < t < 58.4
+        fala(t)
+        if 3.12 < t < 5
+        or 14 < t < 15
+        or 23 < t < 25
+        or 50 < t < 54.4
+        or 55.6 < t < 58.4
         else 0
     )
     D.rig.draw(
@@ -134,7 +179,7 @@ def render(i):
     s = skia.Surface(720, 1280)
     c = s.getCanvas()
     c.scale(2 / 3, 2 / 3)
-    power = ramp(t, 35.48, 36.66)
+    power = 1 if t < 1.32 else ramp(t, 35.48, 36.66)
     for k, a, b in zip(colors, base, battle):
         setattr(ch, k, mix_rgb(a, b, power))
 
@@ -146,7 +191,20 @@ def render(i):
 
     c.save()
     c.clear(0xFF181432)
-    if 31.2 <= t < 35.5:
+    if t < 1.32:
+        f = float(np.interp(t, [0, 0.24, 0.49, 0.86, 1.32], [449, 463, 468, 483, 501]))
+        cam(
+            1.24 + 0.55 * (1 - ramp(t, 0, 0.38)) + 0.28 * ramp(t, 0.75, 1.32),
+            540 - 85 * pulso(t, 0.36, 0.25),
+            924,
+            -6 + 11 * ramp(t, 0.1, 1.22),
+        )
+        c.drawImage(night, 0, 0)
+        draw_ui_aura_and_lightning(c, 540, 1405, 0.91, 0, t)
+        draw_speedlines_radial(c, 540, 945, t, 46, 0.86, 0xACFFFF, 145)
+        nico(c, t, f, 1)
+        D._draw_dodge_ball_act(c, f, (540, 1405))
+    elif 31.2 <= t < 35.5:
         f = int(np.interp(t, [31.2, 33.93, 34.22, 35.5], [287, 315, 335, 351]))
         cam(1.04 + 0.1 * (t - 31.2))
         D._draw_eye_macro_shot(c, f, D.trans_states[f], D.cam_states[f])
@@ -168,14 +226,41 @@ def render(i):
                 p = 0.65 + 0.32 * ramp(t, 19.55, 20.32)
             if 49 < t < 51:
                 p = 0.68 + 0.28 * ramp(t, 50, 50.76)
-            z = 1.43 + 0.21 * sin(t * 2)
+            z = (
+                1.42 + 0.29 * ramp(t, 11.48, 12.58) - 0.32 * ramp(t, 12.6, 13.32)
+                if t < 14
+                else 1.43 + 0.22 * pulso(t, 20.62, 0.3)
+            )
             if t < 3.12:
-                z = 1.45 + 0.86 * ramp(t, 0, 3)
+                z = 1.46 + 0.76 * ramp(t, 1.32, 2.68)
             if 15 < t < 17 or 44 < t < 46.2 or t > 58:
-                z = 2.2 + 0.36 * sin(t * 4)
-            cam(z, 588 + 52 * sin(t * 2), 970 - 165 * (z - 1), 5 * sin(t * 2))
+                z = 2.01 + 0.4 * max(
+                    ramp(t, 15.17, 16.32) if t < 17 else 0,
+                    ramp(t, 44.22, 46.16) if t < 48 else 0,
+                    ramp(t, 58.5, 59.24),
+                )
+            cam(
+                z,
+                580 + 72 * pulso(t, 20.63, 0.36),
+                970 - 149 * (z - 1) + 247 * pulso(t, 20.62, 0.26),
+                3 - 6 * ramp(t, 12.68, 13.32),
+            )
             c.drawImage(day, 0, 0)
-            x, y = draw_rival_player(c, 540, 1420, 1.64, rid, p, float(t > 58.45), t)
+            accent = sum(
+                pulso(t, h, 0.17)
+                for h in [1.9, 2.54, 12.46, 15.51, 16.07, 20.32, 45.67, 50.52, 58.92]
+            )
+            x, y = draw_rival_player(
+                c,
+                540,
+                1420 + 16 * accent,
+                1.64,
+                rid,
+                p + 0.065 * accent,
+                float(t > 58.45),
+                t,
+                fala(t) if t < 3.12 or 15.17 < t < 16.36 else 0,
+            )
             if 19 < t < 22:
                 y += (1330 - y) * max(0, 1 - abs(t - 20.62) * 2) ** 2
             if 12.99 < t < 13.38:
@@ -185,7 +270,12 @@ def render(i):
             elif t < 58:
                 ball(c, x, y, 76, t)
         elif 5.25 <= t < 8.48 or 21.33 <= t < 23.26:
-            cam(1.23 + 0.05 * sin(t * 3), 540 + 60 * sin(t * 2), 970, 2 * cos(t * 3))
+            cam(
+                1.16 + 0.51 * (1 - ramp(t, 21.33, 22.23)) if t > 20 else 1.29,
+                540 if t > 20 else 462 + 156 * ramp(t, 5.25, 8.48),
+                970,
+                0,
+            )
             c.drawImage(day, 0, 0)
             if t > 20:
                 lineup(c, t)
@@ -205,7 +295,12 @@ def render(i):
                 D.rig_ots.draw(c, (350, 1790), D.poses[173], D.phys_ots[173], t_s=t)
         elif 8.48 <= t < 11.48 or 48.13 <= t < 49.93 or 53.52 <= t < 55.61:
             step = ramp(t, 53.79, 54.52) if t > 50 else 0
-            cam(3.46 + 0.39 * sin(t * 3), 743 + step * 135, 1352, 6 * sin(t * 2))
+            cam(
+                3.32 + 0.52 * ramp(t, 8.48, 11.47) if t < 12 else 3.32 + 0.4 * step,
+                743 + step * 135,
+                1352,
+                -3 + 5 * step,
+            )
             c.drawImage(day, 0, 0)
             draw_path(
                 c,
@@ -216,16 +311,23 @@ def render(i):
             draw_line(c, WHITE, 18, (774, 1120), (900, 1700))
             nico(c, t, 650 + 8 * sin(t * 3), power, step=step)
         else:
-            z, r, y, x = 1.22, 3 * sin(3 * t), 960, 540
+            z, r, y, x = 1.22, 2 - 4 * ramp(t, 25, 30), 960, 540
             f = 80 + 19 * sin(3 * t)
             if t < 5.25 or 23.26 <= t < 25 or t >= 55.61:
-                z, y = 2.04 + 0.34 * sin(3 * t), 825
-                if t < 5:
+                z, y = (
+                    1.69
+                    + 0.31
+                    * max(
+                        pulso(t, 4.26, 0.89), pulso(t, 24, 0.7), pulso(t, 57.85, 0.66)
+                    ),
+                    825,
+                )
+                if t < 5.25:
                     f = 650
                 if t > 55:
                     f = 104
             elif t < 19:
-                z = 1.23 + 0.08 * sin(4 * t)
+                z = 1.22 + 0.26 * pulso(t, 16.49, 0.22)
                 f = 73 + 32 * ramp(t, 16.21, 16.78)
                 if 14 < t < 15.17:
                     z, y = 2.28, 830
@@ -241,11 +343,16 @@ def render(i):
                     + 0.54 * ramp(t, 42.76, 44.22)
                 )
                 y = 960 - 150 * (z - 1) - 190 * exp(-(((t - 41.26) / 0.27) ** 2))
-                r = 6 * sin(5 * t)
-                x += 34 * sin(6 * t)
+                r = (
+                    -5 * pulso(t, 39.85, 0.24)
+                    + 6 * pulso(t, 40.52, 0.22)
+                    - 9 * pulso(t, 41.26, 0.26)
+                    + 5 * pulso(t, 42.1, 0.28)
+                )
+                x += -55 * pulso(t, 39.83, 0.26) + 67 * pulso(t, 41.95, 0.34)
             else:
                 f = 650 + 20 * sin(4 * t)
-                z = 1.34 + 0.11 * cos(5 * t)
+                z = 1.26 + 0.25 * ramp(t, 50.77, 52.3)
                 if 52.33 < t < 53.52:
                     z, y = 2.32, 829
             cam(z, x, y, r)
@@ -281,7 +388,19 @@ def render(i):
                     c, 1090 - 494 * u, 1040 - 180 * sin(pi * u), 149 - 83 * u, t * 0.25
                 )
     c.restore()
+    if t < 1.32:
+        label(c, "INSTINTO SUPERIOR", 294, 76, 0xACFFFF)
+    onda(c, t, 20.61, 775, 1240, 0xFFE17E)
+    onda(c, t, 21.58, 540, 1040, 0x80FFDF)
+    onda(c, t, 36.54, 540, 960, 0xCCFAFF, 0.67)
+    onda(c, t, 54.48, 492, 1110, 0xFFE474, 0.3)
+    for k, marco in enumerate(
+        [0.34, 1.06, 13.38, 16.58, 39.83, 40.48, 41.26, 41.97, 42.54]
+    ):
+        passagem(c, t, marco, (-1) ** k, 0xDCFAFF if t > 19 or t < 2 else 0xFFDC88)
     for hit in [
+        0.34,
+        1.06,
         13.35,
         20.62,
         21.64,
@@ -297,7 +416,15 @@ def render(i):
     ]:
         if 0 <= t - hit < 0.1:
             c.drawColor(
-                skia.ColorSetARGB(int(98 * (1 - (t - hit) / 0.1) ** 2), 196, 244, 255)
+                skia.ColorSetARGB(
+                    int(
+                        (92 if hit in [35.54, 36.66] else 27)
+                        * (1 - (t - hit) / 0.1) ** 2
+                    ),
+                    196,
+                    244,
+                    255,
+                )
             )
     a, txt = next(item for item in reversed(subs) if item[0] <= t)
     if txt != "-":
@@ -348,16 +475,20 @@ if __name__ == "__main__":
             )
         board.save("quadros.jpg", quality=94)
     else:
+        start, end = (
+            map(int, sys.argv[2:4]) if sys.argv[1:2] == ["parte"] else (0, 3600)
+        )
+        output = f"parte-{start}.mp4" if "parte" in sys.argv else "cena.mp4"
         encoder = (
             "libx264 -preset veryfast"
             if "--cpu" in sys.argv
             else "h264_nvenc -preset p4"
         )
         p = sp.Popen(
-            f"ffmpeg -y -loglevel error -f rawvideo -pix_fmt bgra -s 720x1280 -r 60 -i - -c:v {encoder} -b:v 9M -pix_fmt yuv420p cena.mp4".split(),
+            f"ffmpeg -y -loglevel error -f rawvideo -pix_fmt bgra -s 720x1280 -r 60 -i - -c:v {encoder} -b:v 9M -pix_fmt yuv420p {output}".split(),
             stdin=sp.PIPE,
         )
-        for i in range(3600):
+        for i in range(start, end):
             p.stdin.write(render(i))
             if i % 600 == 0:
                 print(i, flush=True)
