@@ -164,6 +164,7 @@ def nico(c, t, f, power, eye=1, step=0):
     ps["rf_x"] += step * 154
     ps["rf_y"] -= sin(step * pi) * 46
     ps["hip_x"] += step * 85
+    ps["hip_y"] += 23 * step + 8 * sin(step * pi)
     descanso = max(
         pulso(t, 3.42, 1.55),
         pulso(t, 28.9, 2.7),
@@ -286,26 +287,26 @@ def render(i):
             if 11 < t < 14:
                 p = 0.68 - 0.115 * pulso(t, 12.54, 0.25) + 0.31 * ramp(t, 12.57, 13.16)
             if 19 < t < 22:
-                p = 0.65 + 0.32 * ramp(t, 19.55, 20.32)
+                p = 0.65 + 0.32 * ramp(t, 19.55, 20.32) - 0.30 * ramp(t, 20.96, 21.33)
             if 49 < t < 51:
                 p = 0.68 + 0.28 * ramp(t, 50, 50.76)
             z = (
                 1.42 + 0.29 * ramp(t, 11.48, 12.58) - 0.32 * ramp(t, 12.6, 13.32)
                 if t < 14
-                else 1.43 + 0.22 * pulso(t, 20.62, 0.3)
+                else 1.43 - 0.17 * pulso(t, 20.62, 0.38)
             )
             if t < 3.12:
                 z = 1.46 + 0.76 * ramp(t, 1.32, 2.68)
             if 15 < t < 17 or 44 < t < 46.2 or t > 58:
-                z = 2.01 + 0.4 * max(
+                z = 1.78 + 0.28 * max(
                     ramp(t, 15.17, 16.32) if t < 17 else 0,
                     ramp(t, 44.22, 46.16) if t < 48 else 0,
                     ramp(t, 58.5, 59.24),
                 )
             cam(
                 z,
-                580 + 72 * pulso(t, 20.63, 0.36),
-                970 - 149 * (z - 1) + 247 * pulso(t, 20.62, 0.26),
+                603 - 18 * pulso(t, 20.63, 0.36),
+                970 - 149 * (z - 1) + 114 * pulso(t, 20.62, 0.3),
                 3 - 6 * ramp(t, 12.68, 13.32),
             )
             accent = sum(
@@ -315,16 +316,18 @@ def render(i):
             x, y = draw_rival_player(
                 c,
                 540,
-                1420 + 16 * accent,
+                1420,
                 1.64,
                 rid,
-                p + 0.065 * accent,
-                float(t > 58.45),
+                min(1.0, p + 0.045 * accent),
+                ramp(t, 58.45, 58.75),
                 t,
                 fala(t) if t < 3.12 or 15.17 < t < 16.36 else 0,
             )
             if 19 < t < 22:
-                y += (1330 - y) * max(0, 1 - abs(t - 20.62) * 2) ** 2
+                bounce = max(0, 1 - abs(t - 20.62) / 0.35) ** 1.7
+                y += (1344 - y) * bounce
+                x += (805 - x) * bounce
             if 12.99 < t < 13.38:
                 u = (t - 12.99) / 0.39
                 x, y = x + (540 - x) * u, y + (850 - y) * u

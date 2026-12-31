@@ -6,10 +6,11 @@ from typing import Dict, Sequence
 
 import numpy as np
 from bracos import projetar
+from apoio import apoio, braco_rival, perna
 import skia
 
 from facial_animation import draw_line, draw_nico_head, draw_oval, draw_path, make_paint, mix_rgb
-from physics_engine import VerletRibbon, clamp, solve_ik_2d, squash_stretch
+from physics_engine import VerletRibbon, clamp, squash_stretch
 
 INK = 0x131333
 SKIN = 0xFFB481
@@ -292,11 +293,6 @@ class NicoRig:
         rim_amt = clamp((rim_strength if rim_strength is not None else ui_power * 1.1), 0.0, 1.0)
         rim_col = 0x76FCFF if ui_power > 0.2 else 0xFFD99A
 
-        # Pelvis anchor is (0, 0) in local character coords; floor sits cleanly at ry (adjusted by sy)!
-        local_floor_y = (-float(pose["hip_y"]) + float(pose["jump_y"])) / sy
-        if abs(roll) % 360.0 > 20.0 or float(pose["jump_y"]) > 20.0:
-            local_floor_y = 200.0
-
         # Compute spine & shoulders in local pelvis-centered frame
         spine_len = 148.0 * math.cos(math.radians(arch * 0.6))
         sh_local = _rot2(lean) @ np.array([0.0, -spine_len], dtype=float)
@@ -308,16 +304,8 @@ class NicoRig:
         # --- LEGS (l=-1, r=+1) ---
         for idx_leg, d in enumerate((-1, 1)):
             hip_joint_off, z_hip = _proj3(d * 34.0, 6.0, 0.0, pelvis_yaw)
-            ankle_target = np.array([
-                (float(pose["lf_x"]) if d == -1 else float(pose["rf_x"])) - float(pose["hip_x"]),
-                local_floor_y + (float(pose["lf_y"]) if d == -1 else float(pose["rf_y"])),
-            ], dtype=float)
-            # Knee naturally points forward along pelvis_yaw direction
-            bend_sign = -1.0 if (pelvis_yaw >= -10.0) else 1.0
-            if abs(pelvis_yaw) < 28.0:
-                bend_sign = -float(d)
-            knee, ankle = solve_ik_2d(hip_joint_off, ankle_target, 114.0, 110.0, bend_sign=bend_sign, soft_margin=0.04)
-            foot_roll = float(pose["lf_roll"] if d == -1 else pose["rf_roll"])
+            ankle_target, foot_roll = apoio(pose, d, sx, sy)
+            knee, ankle = perna(hip_joint_off,d,ankle_target,pelvis_yaw)
             parts.append((z_hip - 15.0 + d * 0.1, "leg", (d, hip_joint_off, knee, ankle, foot_roll)))
 
         # --- ARMS (l=-1, r=+1) ---
@@ -338,22 +326,22 @@ class NicoRig:
 
         parts.sort(key=lambda item: item[0])
 
-        for _, kind, payload in parts:
+        for z_leg, kind, payload in parts:
             if kind == "leg":
                 d, hj, knee, ankle, f_roll = payload
-                far = (d * math.sin(math.radians(pelvis_yaw)) < -0.25)
-                col_top = PANTS_SHADE if (far or ghost_mode) else PANTS_BASE
-                col_bot = PANTS_SHADE
+                col_top = PANTS_SHADE if ghost_mode else mix_rgb(PANTS_BASE,PANTS_SHADE,clamp((-z_leg-15)/38,0,1))
+                col_bot = col_top
                 _draw_tapered_limb(canvas, hj, knee, 33.0, 22.0, col_top, PANTS_SHADE, rim_col, rim_amt)
                 _draw_tapered_limb(canvas, knee, ankle, 21.0, 14.5, col_bot, PANTS_SHADE, rim_col, rim_amt)
                 # Yellow athletic stripe along outer thigh
+                draw_oval(canvas, col_top, knee[0], knee[1], 21.5, 21.5)
                 draw_line(canvas, PANTS_STRIPE, 5.2, hj + np.array([d * 17.0, 0.0]), knee + np.array([d * 11.0, 0.0]))
                 _draw_shoe(
                     canvas, ankle,
-                    foot_yaw=pelvis_yaw + d * 12.0,
+                    foot_yaw=d * 28.0,
                     roll_deg=f_roll,
                     toe_bend=max(0.0, -float(pose["jump_y"]) * 0.04 + abs(f_roll) * 0.2),
-                    col_main=SHOE_DARK if far else SHOE_RED,
+                    col_main=mix_rgb(SHOE_RED,SHOE_DARK,clamp((-z_leg-15)/38,0,1)),
                 )
 
             elif kind == "torso":
@@ -545,17 +533,17 @@ def draw_rival_player(
     draw_oval(canvas, 0x161433, 0, 12, 118, 18, alpha=130)
 
     # Dynamic throw twist vs laughing bounce
-    twist = -28.0 + 56.0 * throw_p if laugh_p < 0.1 else 4.0 * math.sin(t_s * 16.0)
-    lean = -16.0 + 36.0 * throw_p if laugh_p < 0.1 else -4.0 + 6.0 * abs(math.sin(t_s * 12.0))
+    twist = (1-laugh_p)*(-28+56*throw_p)+laugh_p*4*math.sin(t_s*16)
+    lean = (1-laugh_p)*(-16+36*throw_p)+laugh_p*(-4+6*abs(math.sin(t_s*12)))
     hip = np.array([0.0, -185.0 + 18.0 * math.sin(throw_p * math.pi)])
 
     # Legs planted dynamically
     for d in (-1, 1):
-        foot = np.array([d * 78.0 - 20 * throw_p, 0.0])
-        knee, ankle = solve_ik_2d(hip + np.array([d * 28.0, 0.0]), foot, 96.0, 94.0, bend_sign=-1.0)
+        foot = np.array([d * 78.0 - 12, 0.0])
+        knee, ankle = perna(hip + np.array([d * 28.0, 0.0]),d,foot,0,96.,94.)
         _draw_tapered_limb(canvas, hip + np.array([d * 28.0, 0.0]), knee, 28, 19, 0x21244D, 0x131333)
         _draw_tapered_limb(canvas, knee, ankle, 19, 13, st["skin"], st["shade"])
-        _draw_shoe(canvas, ankle, 18.0, 0.0, 0.0, col_main=0x2B48C4, col_shade=0x16256E)
+        _draw_shoe(canvas, ankle, d*28.0, 0.0, 0.0, col_main=0x2B48C4, col_shade=0x16256E)
 
     # Torso rotating with twist
     sh = hip + _rot2(lean) @ np.array([0.0, -134.0])
@@ -568,23 +556,18 @@ def draw_rival_player(
     tw = fn.measureText(st["num"])
     canvas.drawString(st["num"], float(sh[0] * 0.5 + twist * 0.35 - tw * 0.5), float(hip[1] - 42), fn, make_paint(WHITE))
 
-    # Throwing arm / Pointing arm
-    arm_ang = -155.0 + 185.0 * throw_p if laugh_p < 0.1 else -45.0 + 18.0 * math.sin(t_s * 18.0)
-    sh_r = sh + np.array([46.0, 6.0])
-    hand_target = sh_r + _dir(arm_ang) * (126.0 if laugh_p < 0.1 else 110.0)
-    el_r, wr_r = solve_ik_2d(sh_r, hand_target, 74.0, 70.0, bend_sign=1.0)
-    _draw_tapered_limb(canvas, sh_r, el_r, 18, 13, st["skin"], st["shade"])
-    _draw_tapered_limb(canvas, el_r, wr_r, 14, 11, st["skin"], st["shade"])
-    _draw_tapered_limb(canvas, sh_r, sh_r * 0.5 + el_r * 0.5, 24, 22, st["jersey"], 0x115E48)
-    _draw_articulated_hand(canvas,wr_r,wr_r-el_r,"relaxed",1,st["skin"],st["shade"])
-
-    # Off arm for counterbalance or laughing stomach-hold
-    sh_l = sh + np.array([-46.0, 6.0])
-    target_l = sh_l + (_dir(165.0 - 70.0 * throw_p) * 116.0 if laugh_p < 0.1 else np.array([28.0, 88.0]))
-    el_l, wr_l = solve_ik_2d(sh_l, target_l, 74.0, 68.0, bend_sign=-1.0)
-    _draw_tapered_limb(canvas, sh_l, el_l, 18, 13, st["shade"], st["shade"])
-    _draw_tapered_limb(canvas, el_l, wr_l, 14, 11, st["shade"], st["shade"])
-    _draw_articulated_hand(canvas,wr_l,wr_l-el_l,"fist",-1,st["skin"],st["shade"])
+    # Articulate each sleeve, elbow and hand together, including the balancing arm.
+    for side in (-1,1):
+        shoulder=sh+np.array([side*51.,6.])
+        elbow,hand=braco_rival(shoulder,side,throw_p,laugh_p,t_s)
+        skin,shade=st["skin"],st["shade"]
+        _draw_tapered_limb(canvas,shoulder,elbow,18,14,skin,shade)
+        _draw_tapered_limb(canvas,elbow,hand,14,11,skin,shade)
+        draw_oval(canvas,skin,*elbow,13.9,13.9)
+        _draw_tapered_limb(canvas,shoulder,shoulder*.56+elbow*.44,22,20,st["jersey"],0x115E48)
+        _draw_articulated_hand(canvas,hand,hand-elbow,"relaxed" if side==1 else "fist",side,skin,shade)
+        if side==1:
+            wr_r=hand + (hand-elbow)*.23
 
     # Head with anime face & mocking '> <' or intense glare
     hx, hy = sh[0] + lean * 0.4, sh[1] - 102.0
@@ -637,7 +620,7 @@ def draw_rival_player(
         draw_path(canvas, 0xF53B3B, [(-88, -42), (88, -42), (86, -24), (-86, -24)], 4.0)
 
     canvas.restore()
-    world_hand_x = x + wr_r[0] * scale
-    world_hand_y = y + wr_r[1] * scale
+    world_hand_x = x + (wr_r[0]+14) * scale
+    world_hand_y = y + (wr_r[1]-16) * scale
     canvas.restore()
     return world_hand_x, world_hand_y

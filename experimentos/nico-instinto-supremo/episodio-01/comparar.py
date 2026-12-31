@@ -9,7 +9,7 @@ atual = Path("Nico-01.mp4")
 if anterior.resolve() == atual.resolve():
     raise ValueError("Selecione outro arquivo para comparar")
 # Trechos de fala, lançamento, surpresa, virada e salto.
-trechos = [(190, 304), (722, 848), (1400, 1490), (2358, 2574), (3340, 3490)]
+trechos = [(80, 185), (700, 808), (1158, 1280), (2358, 2574), (3212, 3310)]
 selecao = "+".join(f"between(n,{a},{b})" for a, b in trechos)
 filtros = []
 for i, (nome, cor) in enumerate([("ANTES", "white"), ("AGORA", "0x7AF9FB")]):

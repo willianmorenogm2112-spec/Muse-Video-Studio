@@ -50,3 +50,9 @@ Use a mesma curva de mandíbula de frente e de três quartos. O queixo acompanha
 ## Profundidade e ritmo
 
 Separe cidade, arquibancada e piso. Mova o fundo mais devagar que o primeiro plano e mantenha o piso preso aos pés. Deixe o olhar acompanhar a ameaça antes do tronco. Varie o tempo entre as duas mãos e prepare a mudança de peso antes de cada impulso. Ao comparar montagens, use os mesmos instantes e a mesma velocidade de reprodução.
+
+## Apoio, salto e lançamento
+
+No módulo apoio.py, o pé acompanha o alvo da pose no chão. Defina alvos iguais nos quadros em que o pé precisa ficar parado. Para um passo, marque a elevação antes de deslocar o alvo. Evite pedir uma distância do quadril ao tornozelo maior que a soma da coxa e da canela. O motor prioriza o contato e pode alongar a perna se a pose exceder o alcance.
+
+Use o giro do quadril para orientar o joelho gradualmente. O ângulo do corpo sozinho não indica que o personagem saiu do chão. Para lançar, conduza o gesto pelo ombro, atrase a extensão do antebraço e anime o outro braço em contrapeso. Confira o instante da soltura, o contato com o piso e a recuperação.

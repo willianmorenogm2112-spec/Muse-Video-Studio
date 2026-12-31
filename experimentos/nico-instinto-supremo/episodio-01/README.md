@@ -47,4 +47,8 @@ Os braços são calculados no espaço do tórax antes da projeção em tela. As 
 
 O desenho de mãos é compartilhado pelos adversários e por Nico. A torcida tem um ciclo de movimento próprio. O enquadramento desloca a escola, a arquibancada e o piso em velocidades diferentes. A montagem mantém o tempo da gravação original.
 
-[Comparação em movimento](Comparativo.mp4) com a versão anterior ce13d75. Para repetir o teste com outra versão local, execute `python comparar.py caminho-do-video-anterior.mp4`. O vídeo lado a lado é silencioso e mantém a velocidade original dos trechos.
+[Comparação em movimento](Comparativo.mp4) com a versão anterior 0230829. Para repetir o teste com outra versão local, execute `python comparar.py caminho-do-video-anterior.mp4`. O vídeo lado a lado é silencioso e mantém a velocidade original dos trechos.
+
+## Apoio e arremesso
+
+O comparativo mostra a aposta, o lançamento do Cinco, o quique do Oito, as esquivas e o passo final. O módulo compartilhado `apoio.py` controla os dois braços dos rivais e a projeção dos joelhos. Os pés usam alvos definidos por pose. Durante o salto, a altura controla a passagem para a rotação livre. Para validar os controles, rode `python -m unittest discover -s ../v2/src`.
