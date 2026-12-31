@@ -207,21 +207,39 @@ def draw_mouth_v5(
     yaw: float,
     t_s: float,
     skin_shade: int,
+    viseme: str = "A",
 ) -> None:
     w_scale = max(0.35, math.cos(math.radians(min(76.0, abs(yaw)))))
     canvas.save()
     canvas.scale(w_scale, 1.0)
 
-    if open_amt > 0.08:
-        h = 2.2 + 12.5 * open_amt
-        w = 13.5 + 4.5 * math.sin(open_amt * math.pi)
-        draw_oval(canvas, 0x6D142A, 0, 1, w, h, 2.8, INK_DEEP)
-        if h > 4.5:
-            draw_oval(canvas, 0xFF7B76, 0, 1 + h * 0.48, w * 0.62, h * 0.30)
-            draw_path(
-                canvas, WHITE,
-                [(-w * 0.66, -h * 0.48), (w * 0.66, -h * 0.48), (w * 0.52, -h * 0.12), (-w * 0.52, -h * 0.12)],
-            )
+    if open_amt > 0.08 and viseme != "X":
+        # Viseme-driven anime mouth shapes (A=open, O=round, E=wide, F=teeth/fricative)
+        if viseme == "O":
+            w = 8.5 + 3.5 * open_amt
+            h = 6.5 + 9.5 * open_amt
+            draw_oval(canvas, 0x6D142A, 0, 2, w, h, 2.8, INK_DEEP)
+            draw_oval(canvas, 0xFF7B76, 0, 2 + h * 0.42, w * 0.52, h * 0.28)
+        elif viseme == "E":
+            w = 17.5 + 4.5 * open_amt
+            h = 2.8 + 6.5 * open_amt
+            draw_path(canvas, 0x6D142A, [(-w, -h * 0.5), (w, -h * 0.5), (w * 0.85, h), (-w * 0.85, h)], 2.6)
+            draw_line(canvas, WHITE, 3.0, (-w * 0.72, -h * 0.25), (w * 0.72, -h * 0.25))
+        elif viseme == "F":
+            w = 14.5 + 2.5 * open_amt
+            h = 3.2 + 3.2 * open_amt
+            draw_path(canvas, WHITE, [(-w * 0.8, -h * 0.6), (w * 0.8, -h * 0.6), (w * 0.7, h * 0.7), (-w * 0.7, h * 0.7)], 2.5)
+            draw_line(canvas, INK_DEEP, 1.6, (-w * 0.75, 0.5), (w * 0.75, 0.5))
+        else:  # "A" open expressive anime mouth
+            h = 2.8 + 13.0 * open_amt
+            w = 13.8 + 4.8 * math.sin(open_amt * math.pi)
+            draw_oval(canvas, 0x6D142A, 0, 1, w, h, 2.8, INK_DEEP)
+            if h > 4.5:
+                draw_oval(canvas, 0xFF7B76, 0, 1 + h * 0.48, w * 0.62, h * 0.30)
+                draw_path(
+                    canvas, WHITE,
+                    [(-w * 0.66, -h * 0.48), (w * 0.66, -h * 0.48), (w * 0.52, -h * 0.12), (-w * 0.52, -h * 0.12)],
+                )
     elif expr.mouth_style == "smirk":
         draw_tapered_stroke(canvas, [(-13, 3), (2, 5), (16, -2), (21, -6)], 2.2, 4.0, 1.8, INK_DEEP)
         draw_line(canvas, skin_shade, 2.0, (-4, 11), (6, 10))
@@ -265,6 +283,7 @@ def draw_nico_head_v5(
     ghost_mode: bool = False,
     t_s: float = 0.0,
     palette: NicoPalette | None = None,
+    viseme: str = "A",
 ) -> None:
     """Renders redesigned V5 Nico head across yaw [-180..180] with 3-tier cel shading and variable line weight."""
     with PROFILER.track("face.nico_head_v5"):
@@ -462,7 +481,7 @@ def draw_nico_head_v5(
         my = 64.0 + pitch_y * 0.24
         canvas.save()
         canvas.translate(mx, my)
-        draw_mouth_v5(canvas, expr, mouth_open, yaw, t_s, pal.skin_shade1)
+        draw_mouth_v5(canvas, expr, mouth_open, yaw, t_s, pal.skin_shade1, viseme=viseme)
         canvas.restore()
 
         # Sweat drop

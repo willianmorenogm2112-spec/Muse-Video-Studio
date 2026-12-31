@@ -82,8 +82,15 @@ def draw_rival_player_v5(
     t_s: float = 0.0,
     speech: float | None = None,
     aura_bounce: float = 0.0,
+    run_phase: float | None = None,
+    facing_x: float = 1.0,
+    back_view: bool = False,
+    reach_back: float = 0.0,
+    eye_open: float = 1.0,
+    viseme: str = "A",
+    sun_rim: float = 0.45,
 ) -> Tuple[float, float]:
-    """Draws redesigned V5 anime rival player with deformable limbs, sculpted hair, and expressive face."""
+    """Draws redesigned V5.5 anime rival with real sprint locomotion, 360° back-view, visemes & solar rim light."""
     with PROFILER.track("character.rival_draw_v5"):
         st = RIVAL_STYLES.get(rival_id, RIVAL_STYLES[1])
         skin = apply_aura_bounce(st["skin"], aura_bounce, 0x72FAFF, 0.16)
@@ -93,45 +100,60 @@ def draw_rival_player_v5(
         j_sh1 = shade_tier(j_base, 0.28, 0.18)
         j_sh2 = shade_tier(j_base, 0.48, 0.22)
         j_hi = shade_tier(j_base, -0.18, 0.0)
+        rim_col = 0xFFE6A8 if aura_bounce < 0.2 else 0x76FCFF
+        rim_amt = max(sun_rim, aura_bounce)
 
         canvas.save()
         canvas.translate(float(x), float(y))
-        canvas.scale(float(scale), float(scale))
+        canvas.scale(float(scale) * (1.0 if facing_x >= 0 else -1.0), float(scale))
 
-        # Ground contact shadow
+        # Directional golden-hour cast shadow + contact shadow
+        draw_oval(canvas, 0x16102A, -58, 18, 142, 22, alpha=78)
         draw_oval(canvas, 0x151330, 0, 12, 120, 18, alpha=132)
 
-        twist = (1.0 - laugh_p) * (-28.0 + 56.0 * throw_p) + laugh_p * 4.0 * math.sin(t_s * 16.0)
-        lean = (1.0 - laugh_p) * (-15.0 + 34.0 * throw_p) + laugh_p * (-4.0 + 5.5 * abs(math.sin(t_s * 12.0)))
-        hip = np.array([0.0, -186.0 + 16.0 * math.sin(throw_p * math.pi)])
+        is_running = run_phase is not None
+        if is_running:
+            rp = float(run_phase)
+            twist = 28.0 * math.sin(rp)
+            lean = 26.0 + 5.0 * math.sin(rp * 2.0)
+            hip = np.array([0.0, -182.0 - 22.0 * abs(math.sin(rp))])
+        else:
+            twist = (1.0 - laugh_p) * (-28.0 + 56.0 * throw_p) + laugh_p * 4.0 * math.sin(t_s * 16.0)
+            lean = (1.0 - laugh_p) * (-15.0 + 34.0 * throw_p) + laugh_p * (-4.0 + 5.5 * abs(math.sin(t_s * 12.0)))
+            if back_view:
+                lean = -4.0 + 12.0 * reach_back
+                twist = 22.0 * reach_back
+            hip = np.array([0.0, -186.0 + 16.0 * math.sin(throw_p * math.pi)])
 
-        # 1. Deformable legs (shorts + calves + sneakers)
+        # 1. Deformable legs (real sprint cycle + foot smear when running!)
         for d in (-1, 1):
-            foot = np.array([d * 80.0 - 10.0, 0.0])
             h_pt = hip + np.array([d * 28.0, 0.0])
-            knee, ankle, flex_l = solve_leg_2d(h_pt, d, foot, twist * 0.45, 96.0, 94.0)
-            # Athletic shorts (thigh) + bare calf
+            if is_running:
+                ph_leg = float(run_phase) + (0.0 if d == 1 else math.pi)
+                stride_x = 108.0 * math.sin(ph_leg)
+                lift_y = -max(0.0, math.cos(ph_leg)) * 78.0
+                foot = np.array([stride_x, lift_y])
+                f_roll = -28.0 * math.sin(ph_leg)
+            else:
+                foot = np.array([d * 80.0 - 10.0, 0.0])
+                f_roll = 0.0
+            knee, ankle, flex_l = solve_leg_2d(h_pt, d, foot, twist * 0.45 + (38.0 if is_running else 0.0), 96.0, 94.0)
             draw_deformable_limb(
                 canvas, h_pt, knee, ankle,
                 (27.0, 25.0, 21.5, 18.5), (18.0, 19.2, 15.0, 12.2),
                 base_col=skin, shade1_col=sh1, shade2_col=sh2,
+                rim_col=rim_col, rim_amt=rim_amt * 0.7,
                 flex_deg=flex_l, depth=d * 4.0,
             )
-            # Overlay athletic shorts over thigh
             u_t = unit2(knee - h_pt)
             n_t = perp2(u_t)
             shorts_end = h_pt * 0.25 + knee * 0.75
-            draw_path(
-                canvas, 0x222550,
-                [h_pt + n_t * 29.0, shorts_end + n_t * 25.0, shorts_end - n_t * 25.0, h_pt - n_t * 29.0],
-                3.6,
-            )
-            draw_path(
-                canvas, 0x141536,
-                [h_pt - n_t * 6.0, shorts_end - n_t * 5.0, shorts_end - n_t * 24.0, h_pt - n_t * 28.0],
-                alpha=190,
-            )
-            draw_sneaker_v5(canvas, ankle, d * 28.0, 0.0, 0.0, col_main=0x2B48C4, col_shade=0x16256E)
+            draw_path(canvas, 0x222550, [h_pt + n_t * 29.0, shorts_end + n_t * 25.0, shorts_end - n_t * 25.0, h_pt - n_t * 29.0], 3.6)
+            draw_path(canvas, 0x141536, [h_pt - n_t * 6.0, shorts_end - n_t * 5.0, shorts_end - n_t * 24.0, h_pt - n_t * 28.0], alpha=190)
+            draw_sneaker_v5(canvas, ankle, (35.0 if is_running else d * 28.0), f_roll, 10.0 if is_running else 0.0, col_main=0x2B48C4, col_shade=0x16256E, rim_col=rim_col, rim_amt=rim_amt * 0.6)
+            if is_running:
+                # Speed-blur arc behind sprinting sneakers
+                draw_line(canvas, 0x38FF9C, 7.0, (ankle[0] - 85, ankle[1] + 6), (ankle[0] - 10, ankle[1] + 6), alpha=165)
 
         # 2. Deformable jersey torso + neck
         sh = hip + rot2(lean) @ np.array([0.0, -134.0])
@@ -146,6 +168,7 @@ def draw_rival_player_v5(
             canvas, p_tl, p_tr, p_bl, p_br,
             fill_col=j_base, shade1_col=j_sh1, shade2_col=j_sh2, hi_col=j_hi,
             lean=lean, chest_yaw=twist, t_s=t_s,
+            rim_col=rim_col, rim_amt=rim_amt,
         )
         draw_line(canvas, WHITE, 5.5, p_tl * 0.85 + sh * 0.15, p_tr * 0.85 + sh * 0.15)
         tw = _RIVAL_FONT.measureText(st["num"])
@@ -157,39 +180,71 @@ def draw_rival_player_v5(
             make_paint(WHITE),
         )
 
-        # 3. Deformable arms + sleeves + V5 hands
+        # 3. Deformable arms + sleeves + V5 hands (supports sprint swing & blind reach-back tap!)
         wr_r = np.zeros(2)
         for side in (-1, 1):
             shoulder = sh + np.array([side * 50.0, 6.0])
-            elbow, hand, flex_a = _rival_arm_joints(shoulder, side, throw_p, laugh_p, t_s)
+            if is_running:
+                ph_arm = float(run_phase) + (math.pi if side == 1 else 0.0)
+                ang_u = math.radians(78.0 + 52.0 * math.sin(ph_arm))
+                ang_l = ang_u - math.radians(72.0)
+                elbow = shoulder + np.array([math.cos(ang_u), math.sin(ang_u)]) * 72.0
+                hand = elbow + np.array([math.cos(ang_l), math.sin(ang_l)]) * 68.0
+                flex_a = 72.0
+                h_pose = "energy"
+            elif back_view and side == 1 and reach_back > 0.02:
+                # Casual blind reach-back straight onto Nico's shoulder ("PEGO!")
+                elbow = shoulder + np.array([62.0 * reach_back + 20.0, 28.0 * (1.0 - reach_back) - 6.0])
+                hand = elbow + np.array([78.0 * reach_back + 10.0, 12.0 * (1.0 - reach_back) - 8.0])
+                flex_a = 18.0
+                h_pose = "open"
+            else:
+                elbow, hand, flex_a = _rival_arm_joints(shoulder, side, throw_p, laugh_p, t_s)
+                h_pose = ("throw" if throw_p > 0.72 else "grab") if side == 1 else "fist"
+
             draw_deformable_limb(
                 canvas, shoulder, elbow, hand,
                 (17.0, 16.0, 14.5, 13.0), (13.2, 13.8, 11.8, 10.0),
                 base_col=skin, shade1_col=sh1, shade2_col=sh2,
+                rim_col=rim_col, rim_amt=rim_amt * 0.7,
                 flex_deg=flex_a, depth=side * 5.0,
             )
-            # Jersey sleeve
             slv_end = shoulder * 0.56 + elbow * 0.44
             s_dir = unit2(slv_end - shoulder)
             s_n = perp2(s_dir)
-            draw_path(
-                canvas, j_base,
-                [shoulder + s_n * 21, slv_end + s_n * 22, slv_end - s_n * 22, shoulder - s_n * 21],
-                3.6,
-            )
+            draw_path(canvas, j_base, [shoulder + s_n * 21, slv_end + s_n * 22, slv_end - s_n * 22, shoulder - s_n * 21], 3.6)
             draw_oval(canvas, j_base, shoulder[0], shoulder[1], 19, 19)
             draw_line(canvas, WHITE, 3.8, slv_end + s_n * 20, slv_end - s_n * 20)
-
-            h_pose = ("throw" if throw_p > 0.72 else "grab") if side == 1 else "fist"
-            draw_hand_v5(canvas, hand, hand - elbow, h_pose, float(side), skin, sh1)
+            draw_hand_v5(canvas, hand, hand - elbow, h_pose, float(side), skin, sh1, rim_col=rim_col, rim_amt=rim_amt * 0.7)
             if side == 1:
                 wr_r = hand + (hand - elbow) * 0.22
 
-        # 4. Expressive anime head (sculpted jawline + proper anime eyes + styled hair)
+        # 4. Head: Full back-view support (for blind tap twist!) OR sculpted expressive front/3/4 face
         hx, hy = sh[0] + lean * 0.38, sh[1] - 98.0
         canvas.save()
         canvas.translate(float(hx), float(hy))
         canvas.rotate(lean * 0.35)
+
+        if back_view:
+            # Clean anime back-of-head crown + ears + sweatband tie knot
+            for d in (-1, 1):
+                draw_oval(canvas, skin, d * 84, 14, 15, 20, 3.4)
+            draw_oval(canvas, st["hair"], 0, -6, 94, 92, 4.2)
+            draw_path(canvas, st["hair"], [
+                (-92, 12), (-96, -86), (-54, -66), (-30, -140), (4, -82),
+                (36, -136), (66, -76), (96, -92), (92, 14),
+                (68, 62), (24, 78), (-24, 78), (-68, 62),
+            ], 4.2)
+            draw_tapered_stroke(canvas, [(-54, -82), (0, -104), (54, -82)], 2.2, 6.0, 2.2, st["hair_hi"])
+            # Back of sweatband + knot
+            draw_line(canvas, INK_DEEP, 16.0, (-88, 12), (0, 22, 88, 12))
+            draw_line(canvas, 0xE6F7FF, 10.0, (-86, 12), (0, 22, 86, 12))
+            draw_oval(canvas, 0xE6F7FF, 0, 22, 14, 11, 3.2)
+            canvas.restore()
+            world_hand_x = x + (wr_r[0] + 14.0) * scale * (1.0 if facing_x >= 0 else -1.0)
+            world_hand_y = y + (wr_r[1] - 16.0) * scale
+            canvas.restore()
+            return float(world_hand_x), float(world_hand_y)
 
         if st["kind"] == "twin_tail":
             for d in (-1, 1):
@@ -216,12 +271,19 @@ def draw_rival_player_v5(
         draw_path(canvas, skin, face_pts, 4.0)
         draw_path(canvas, sh1, [(-82, 26), (-56, 74, 22, 86), (62, 62, 42, 78), (-42, 80, -82, 26)])
 
-        # Expressive anime eyes
+        # Expressive anime eyes (supports closed calm eyes for the trap!)
         if laugh_p > 0.2:
             for d in (-1, 1):
                 draw_tapered_stroke(canvas, [(d * 16, 8), (d * 44, -6), (d * 18, 22)], 2.8, 6.2, 2.8, INK_DEEP)
             draw_oval(canvas, 0x841A34, 6, 52 + 3.5 * math.sin(t_s * 18.0), 30, 20, 3.4)
             draw_path(canvas, WHITE, [(-18, 38), (28, 38), (22, 48), (-12, 48)])
+        elif eye_open < 0.2:
+            for d in (-1, 1):
+                ex = d * 34.0 + 8.0
+                draw_tapered_stroke(canvas, [(ex - 22, 4), (ex, 12), (ex + 22, 3)], 2.4, 5.2, 2.2, INK_DEEP)
+                draw_tapered_stroke(canvas, [(ex - d * 24, -22 + d * 5), (ex, -25), (ex + d * 22, -26 - d * 4)], 5.4, 4.4, 2.0, INK_DEEP)
+            draw_line(canvas, sh1, 2.6, (10, 26), (7, 33), (12, 34))
+            draw_tapered_stroke(canvas, [(-10, 54), (6, 57), (24, 49)], 2.2, 4.0, 2.0, INK_DEEP)
         else:
             for d in (-1, 1):
                 ex = d * 34.0 + 8.0

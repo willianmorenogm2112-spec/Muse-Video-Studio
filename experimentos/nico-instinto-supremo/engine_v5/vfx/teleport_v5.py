@@ -134,7 +134,7 @@ def draw_superspeed_trails_v5(
 
 
 def draw_overhead_teleport_pattern_v5(canvas: skia.Canvas, t_s: float, local_u: float) -> None:
-    """Top-down tactical view revealing Nico's golden zigzag jumps always ending behind Rival #1."""
+    """Top-down tactical view matching the new V5 slate-blue/terracotta court & detailed articulated Nico."""
     with PROFILER.track("camera.overhead_teleport_v5"):
         u = clamp(local_u, 0.0, 1.0)
         canvas.save()
@@ -144,21 +144,24 @@ def draw_overhead_teleport_pattern_v5(canvas: skia.Canvas, t_s: float, local_u: 
         canvas.scale(sc, sc)
         canvas.translate(-540.0, -960.0)
 
-        # Court hardwood
-        canvas.drawColor(0xFF281A3D)
+        # Matches V5 court_v5.py palette: terracotta apron + painted slate-blue multisport interior!
+        canvas.drawColor(0xFF9C4B46)
+        canvas.drawRect(skia.Rect.MakeXYWH(52, -700, 976, 2600), make_paint(0x2B6082))
         for j in range(-16, 48):
-            canvas.drawRect(skia.Rect.MakeXYWH(-800, j * 56, 2800, 54), make_paint((0x78395B, 0x7E3E60, 0x723556)[j % 3]))
-        for lx in (42, 1038):
+            draw_line(canvas, 0x4586A8, 2.0, (52, j * 64), (1028, j * 64), alpha=72)
+        for lx in (52, 1028):
             draw_line(canvas, WHITE, 12, (lx, -700), (lx, 1800))
-        draw_line(canvas, WHITE, 12, (-700, 960), (1800, 960))
-        canvas.drawCircle(540, 960, 220, make_paint(WHITE, 9))
+        draw_line(canvas, WHITE, 12, (52, 960), (1028, 960))
+        canvas.drawCircle(540, 960, 220, make_paint(WHITE, 10))
+        canvas.drawCircle(540, 960, 62, make_paint(GOLD_ACCENT, 5, 180))
 
-        # Rival #1 in center facing UP (-Y)
+        # Rival #1 in center facing UP (-Y) with detailed shoulders, spiky gold hair & headband
         r_x, r_y = 540.0, 920.0
-        draw_oval(canvas, 0x18102A, r_x + 18, r_y + 24, 95, 72, alpha=130)
-        draw_oval(canvas, 0x22B466, r_x, r_y + 12, 88, 48, 4.5)
-        draw_oval(canvas, 0xF5D245, r_x, r_y - 12, 58, 54, 4.5)
-        draw_line(canvas, WHITE, 6.0, (r_x - 40, r_y - 54), (r_x, r_y - 90), (r_x + 40, r_y - 54))
+        draw_oval(canvas, 0x16102A, r_x - 36, r_y + 22, 102, 74, alpha=115)
+        draw_oval(canvas, 0x22B466, r_x, r_y + 10, 94, 48, 4.5)
+        draw_oval(canvas, 0xF5D245, r_x, r_y - 10, 60, 56, 4.5)
+        draw_line(canvas, 0xE6F7FF, 8.0, (r_x - 56, r_y + 8), (r_x, r_y + 22, r_x + 56, r_y + 8))
+        draw_line(canvas, WHITE, 6.0, (r_x - 38, r_y - 56), (r_x, r_y - 92), (r_x + 38, r_y - 56))
 
         # Zigzag golden teleport nodes converging onto the exact spot BEHIND Rival #1!
         nodes = [
@@ -166,7 +169,7 @@ def draw_overhead_teleport_pattern_v5(canvas: skia.Canvas, t_s: float, local_u: 
             (860.0, 560.0),
             (240.0, 1260.0),
             (840.0, 1340.0),
-            (540.0, 1140.0),  # Always behind Rival #1's back!
+            (540.0, 1140.0),
         ]
         prog = u * (len(nodes) - 1)
         for i in range(len(nodes) - 1):
@@ -176,23 +179,33 @@ def draw_overhead_teleport_pattern_v5(canvas: skia.Canvas, t_s: float, local_u: 
             p0 = np.asarray(nodes[i])
             p1 = np.asarray(nodes[i + 1])
             pm = p0 + (p1 - p0) * seg_u
-            draw_line(canvas, GOLD_ACCENT, 16.0, p0, pm, alpha=210)
+            draw_line(canvas, GOLD_ACCENT, 16.0, p0, pm, alpha=215)
             draw_line(canvas, WHITE, 6.0, p0, pm, alpha=245)
-            draw_oval(canvas, GOLD_ACCENT, p0[0], p0[1], 24, 24, 3.5)
+            draw_oval(canvas, GOLD_ACCENT, p0[0], p0[1], 22, 22, 3.5)
 
-        # Highlight target circle behind Rival #1's back when u > 0.72
-        if u > 0.72:
-            pulse_r = 72.0 + 18.0 * math.sin(t_s * 18.0)
-            a_t = int(235 * smootherstep(u, 0.72, 0.90))
-            canvas.drawCircle(540.0, 1140.0, pulse_r, make_paint(0xFF4258, 9.0, a_t))
-            canvas.drawCircle(540.0, 1140.0, pulse_r * 1.32, make_paint(GOLD_ACCENT, 5.0, int(a_t * 0.75)))
+        if u > 0.68:
+            pulse_r = 74.0 + 18.0 * math.sin(t_s * 18.0)
+            a_t = int(240 * smootherstep(u, 0.68, 0.88))
+            canvas.drawCircle(540.0, 1140.0, pulse_r, make_paint(0xFF4258, 9.5, a_t))
+            canvas.drawCircle(540.0, 1140.0, pulse_r * 1.32, make_paint(GOLD_ACCENT, 5.0, int(a_t * 0.78)))
 
-        # Nico's top-down position at active node
+        # Articulated top-down Nico (shoulders, arms, spiky hair locks, gold clip & flowing scarf!)
         idx_cur = min(len(nodes) - 1, int(prog))
         nx, ny = nodes[idx_cur]
-        draw_oval(canvas, 0xFFD538, nx, ny + 8, 82, 44, 4.5)
-        draw_oval(canvas, 0x161632, nx, ny - 10, 56, 52, 4.5)
-        draw_line(canvas, 0x4DF7FF, 10.0, (nx - 52, ny + 8), (nx, ny + 40, nx + 52, ny + 8))
-        draw_line(canvas, GOLD_ACCENT, 7.0, (nx + 28, ny - 32), (nx + 52, ny - 44))
+        canvas.save()
+        canvas.translate(nx, ny)
+        draw_oval(canvas, 0x16102A, -28, 22, 92, 68, alpha=110)
+        for d in (-1, 1):
+            draw_line(canvas, INK_DEEP, 28, (d * 56, 4), (d * 98, -24))
+            draw_line(canvas, 0xFFBC8E, 20, (d * 56, 4), (d * 98, -24))
+        draw_oval(canvas, 0xFFD538, 0, 8, 86, 44, 4.5)
+        draw_tapered_stroke(canvas, [(-12, 36), (-26 + 10 * math.sin(t_s * 10), 96)], 14.0, 11.0, 5.0, 0x4DF7FF)
+        for k in range(9):
+            a = k * (math.tau / 9.0)
+            draw_path(canvas, 0x161632, [(math.cos(a - 0.3) * 44, math.sin(a - 0.3) * 44 - 10), (math.cos(a) * 74, math.sin(a) * 74 - 10), (math.cos(a + 0.3) * 44, math.sin(a + 0.3) * 44 - 10)], 3.2)
+        draw_oval(canvas, 0x161632, 0, -10, 52, 48, 3.6)
+        draw_line(canvas, 0x4DF7FF, 9.0, (-54, 6), (0, 38, 54, 6))
+        draw_line(canvas, GOLD_ACCENT, 7.0, (28, -32), (54, -44))
+        canvas.restore()
 
         canvas.restore()

@@ -61,6 +61,8 @@ uniform float u_bnw;
 uniform float u_bnw_inv;
 uniform float u_flash;
 uniform float u_ui_grade;
+uniform float u_speedlines;
+uniform vec3 u_speed_col;
 out vec4 fragColor;
 
 float hash21(vec2 p) {
@@ -137,6 +139,16 @@ void main() {
     // 4. Selective Anime Bloom (screen-space halation on energy/highlights)
     vec3 bloom = texture(u_bloom, clamp(uv, 0.001, 0.999)).rgb;
     col += bloom * u_bloom_amt;
+
+    // 4b. GPU-Accelerated Radial Anime Speedlines (zero CPU overhead on RTX 4060!)
+    if (u_speedlines > 0.01) {
+        vec2 sc = (v_uv - vec2(0.5, 0.48)) * vec2(1.0, 1.7777);
+        float r_s = length(sc);
+        float ang_s = atan(sc.y, sc.x);
+        float rays = pow(abs(sin(ang_s * 34.0 + floor(u_time * 24.0) * 1.7)), 14.0);
+        float mask_s = smoothstep(0.28, 0.72, r_s);
+        col = mix(col, u_speed_col, clamp(rays * mask_s * u_speedlines * 0.65, 0.0, 0.65));
+    }
 
     // 5. Cinematic Anime Color Grading (rich warm punch -> electrified cool UI contrast)
     if (u_ui_grade > 0.01) {
@@ -218,6 +230,8 @@ class GLCompositorV5:
         bnw_inv: bool = False,
         flash: float = 0.0,
         ui_grade: float = 0.0,
+        speedlines: float = 0.0,
+        speed_col: Tuple[float, float, float] = (1.0, 0.88, 0.35),
     ) -> bytes:
         """Processes raw BGRA Skia bytes through GPU shaders and returns BGRA bytes for FFmpeg."""
         with PROFILER.track("vfx.gpu_compositor_v5"):
@@ -268,6 +282,8 @@ class GLCompositorV5:
             p["u_bnw_inv"] = 1.0 if bnw_inv else 0.0
             p["u_flash"] = float(flash)
             p["u_ui_grade"] = float(ui_grade)
+            p["u_speedlines"] = float(speedlines)
+            p["u_speed_col"] = (float(speed_col[0]), float(speed_col[1]), float(speed_col[2]))
             self.vao_compose.render(moderngl.TRIANGLES)
 
             raw = self.fbo_out.read(components=4, dtype="f1")

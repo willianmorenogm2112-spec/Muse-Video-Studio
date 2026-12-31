@@ -178,3 +178,20 @@ def apply_motion_primitive(pose: Dict[str, object], name: str, phase: float, int
             pose["spine_lean"] = float(pose["spine_lean"]) + 12.0 * sway * s * k
             pose["lh_x"] = float(pose["lh_x"]) - 18.0 * sway * k
             pose["rh_x"] = float(pose["rh_x"]) + 18.0 * sway * k
+
+
+def sakuga_snap(u: float, hold_in: float = 0.18, overshoot: float = 1.18) -> float:
+    """Anime 'hold -> explosive snap -> elastic settle' timing curve for crisp sakuga weight."""
+    u = clamp(u, 0.0, 1.0)
+    if u < hold_in:
+        # Subtle anticipation dip during hold
+        return -0.06 * math.sin((u / max(1e-4, hold_in)) * math.pi)
+    v = (u - hold_in) / max(1e-4, 1.0 - hold_in)
+    if v < 0.35:
+        # Explosive snap forward past 1.0
+        s = smootherstep(v, 0.0, 0.35)
+        return s * overshoot
+    # Elastic settle back to 1.0
+    s2 = smootherstep(v, 0.35, 1.0)
+    return overshoot + (1.0 - overshoot) * s2
+

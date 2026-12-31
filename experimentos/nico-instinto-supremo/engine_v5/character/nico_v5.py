@@ -128,6 +128,9 @@ class NicoCharacterV5:
         ghost_mode: bool = False,
         ghost_alpha: int = 95,
         font_fn=None,
+        viseme: str = "A",
+        sun_rim: float = 0.0,
+        cast_shadow_dx: float = -75.0,
     ) -> dict:
         with PROFILER.track("character.nico_draw_v5"):
             skel: SkeletonState = phys["skeleton"]
@@ -145,13 +148,21 @@ class NicoCharacterV5:
             head_yaw = float(p["head_yaw"])
             head_pitch = float(p["head_pitch"])
 
-            rim_amt = clamp((rim_strength if rim_strength is not None else ui_power * 1.15), 0.0, 1.0)
+            rim_amt = clamp((rim_strength if rim_strength is not None else max(ui_power * 1.15, sun_rim)), 0.0, 1.0)
 
-            # Ground contact shadow scaling with jump height
+            # Ground contact shadow + directional golden-hour cast shadow
             if not ghost_mode:
                 jump_y = float(p["jump_y"])
                 sh_rx = clamp(152.0 - jump_y * 0.34, 46.0, 178.0) * self.scale
                 sh_alpha = int(clamp(145.0 - jump_y * 0.30, 32.0, 145.0))
+                if abs(cast_shadow_dx) > 5.0:
+                    draw_oval(
+                        canvas, 0x16102A,
+                        rx + (hip_local[0] * 0.65 + cast_shadow_dx) * self.scale,
+                        ry + 32.0 * self.scale,
+                        sh_rx * 1.25, 24.0 * self.scale,
+                        alpha=int(sh_alpha * 0.55),
+                    )
                 draw_oval(
                     canvas, 0x14122E,
                     rx + hip_local[0] * 0.65 * self.scale,
@@ -378,6 +389,7 @@ class NicoCharacterV5:
                         ghost_mode=ghost_mode,
                         t_s=t_s,
                         palette=pal,
+                        viseme=viseme,
                     )
                     canvas.restore()
 

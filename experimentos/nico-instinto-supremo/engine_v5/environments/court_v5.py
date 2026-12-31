@@ -327,3 +327,41 @@ def draw_multisport_court_v5(
         for sx, sy in scorch_points:
             draw_oval(canvas, 0x161228, sx, sy, 88.0, 24.0, alpha=110)
             canvas.drawOval(skia.Rect.MakeXYWH(sx - 96, sy - 27, 192, 54), make_paint(energy_col, 4.0, 150))
+
+
+def draw_living_environment_v5(
+    canvas: skia.Canvas,
+    w: int,
+    h: int,
+    horizon_y: float,
+    t_s: float,
+    dim: float,
+    wind: float = 0.2,
+    par_x: float = 0.0,
+) -> None:
+    """Real-time animated environmental life layer: drifting sunset clouds, swaying foliage & golden wind leaves."""
+    with PROFILER.track("env.living_layer_v5"):
+        # 1. Drifting live foreground sunset cloud wisps
+        for j in range(3):
+            cx = ((j * 440.0 + t_s * (26.0 + 10.0 * j) + par_x * 0.16) % (w + 680)) - 340.0
+            cy = 210.0 + j * 115.0
+            c_wisp = mix_rgb(0xFFDF9E, 0x86C6FF, dim)
+            draw_oval(canvas, c_wisp, cx, cy, 135.0, 22.0, alpha=58)
+
+        # 2. Golden-hour drifting leaves & warm sunlight motes crossing the schoolyard
+        leaf_cols = (0xFFB85C, 0xE86A4A, 0xFFD86B, 0x5BA870)
+        for k in range(14):
+            spd = 140.0 + 180.0 * wind + (k % 4) * 45.0
+            lx = ((w + 220.0) - ((t_s * spd + k * 173.0) % (w + 440.0)))
+            ly = (horizon_y - 260.0) + ((k * 131.0 + t_s * 55.0 + 42.0 * math.sin(t_s * 3.8 + k)) % 1150.0)
+            rot = t_s * (4.0 + k % 3) + k
+            ca, sa = math.cos(rot), math.sin(rot)
+            r = 8.0 + (k % 3) * 3.5
+            pts = [
+                (lx + ca * r, ly + sa * r),
+                (lx - sa * r * 0.45, ly + ca * r * 0.45),
+                (lx - ca * r, ly - sa * r),
+                (lx + sa * r * 0.45, ly - ca * r * 0.45),
+            ]
+            draw_path(canvas, leaf_cols[k % 4], pts, 0.0, alpha=int(185 * (1.0 - dim * 0.35)))
+
