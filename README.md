@@ -50,3 +50,18 @@ Para análise do seu canal, ideias, nicho e estilo, comece por `CONTENT_DIAGNOSI
 | Geração de cenas | Google Flow | Guia em `templates/FLOW_PROMPTS.md`. |
 
 Os repositórios listados em `repos/` são submódulos vinculados aos projetos originais; obtenha-os com `git submodule update --init --recursive`. São códigos-fonte, não aplicativos desktop já compilados. Confira dependências e licença antes de instalar ou executar. Código aberto não concede direito sobre vídeos, músicas ou imagens de terceiros. As regras de plataformas e recursos do Flow mudam; use as páginas oficiais em `research/SOURCES.md`.
+
+## Motor v2 (executável)
+
+Antes o kit era só docs/templates. Agora tem motor Python testado:
+
+- `engine/motion.py` — câmera por beat, punch teto 1,08x, SFX na palavra
+- `engine/captions.py` — legenda karaokê .ass na safe zone
+- `engine/story.py` — valida plano de beats (gancho frame 0, cena por fala, sem reuso)
+- `engine/audio.py` — loudnorm -11,7 LUFS/TP -1,2, ducking, pausas mortas
+- `engine/qa_gate.py` — gate automático: `python -m engine.qa_gate video.mp4` (exit 1 reprova)
+- Scripts multiplataforma: `scripts/check_tools.py`, `scripts/new_project.py`, `scripts/media_info.py` (os .ps1 continuam valendo no Windows)
+- Testes: `python -m unittest discover -s tests -v` · CI em `.github/workflows/ci.yml`
+- Templates de canal: `channels/easter.md`, `channels/bugasse-template.md`, `channels/pombo.md`
+
+Detalhes em `docs/MOTOR-V2.md` e `RELATORIO-MELHORIA-V2.md`.
