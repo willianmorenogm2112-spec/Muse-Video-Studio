@@ -40,3 +40,13 @@ O motor resolve ombro, cotovelo e punho no espaço local do tórax em bracos.py.
 Marque a posição da ameaça e a reação antes de escolher o movimento da câmera. Acompanhe o centro da ação, estabilize a câmera durante falas e reserve as inclinações para mudanças de direção. Use passagem e onda de impactos.py em eventos com causa visível. Confira se o efeito deixa o gesto legível. Renderize a partir de um corte para preservar a simulação do plano.
 
 Rode os testes a partir de episodio-01 com `python -m unittest discover -s ../v2/src`. A verificação de rotação percorre os dois sentidos em passos de meio grau. Examine também os quadros do episódio, pois o teste geométrico não verifica oclusões.
+
+## Mãos e rosto
+
+Desenhe a palma no eixo do antebraço. Quando o punho vem na direção da câmera, reduza a extensão da mão na tela. Mantenha o polegar do lado correto e confira a transição entre mão aberta e fechada. Para segurar um objeto específico, confira o contato na aproximação e na soltura.
+
+Use a mesma curva de mandíbula de frente e de três quartos. O queixo acompanha o giro. A boca reage à faixa da fala mesmo em expressão séria. Confira o rosto ao cruzar o centro e quando o olho distante desaparece. Os testes em test_expressao.py cobrem contorno, alinhamento e fala. Inspecione perfis e movimentos rápidos na sequência renderizada.
+
+## Profundidade e ritmo
+
+Separe cidade, arquibancada e piso. Mova o fundo mais devagar que o primeiro plano e mantenha o piso preso aos pés. Deixe o olhar acompanhar a ameaça antes do tronco. Varie o tempo entre as duas mãos e prepare a mudança de peso antes de cada impulso. Ao comparar montagens, use os mesmos instantes e a mesma velocidade de reprodução.

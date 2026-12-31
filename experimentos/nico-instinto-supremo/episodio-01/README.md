@@ -42,3 +42,9 @@ Em máquinas sem NVENC, use `python montar.py --cpu`. O teste cria uma prancha d
 Para testar um trecho, use os limites da lista `cuts` em montar.py. Por exemplo, `python filme.py parte 0 315` refaz a abertura. Depois de um render completo, `python montar.py --juntar` reutiliza as partes locais. Se houver mudanças no motor compartilhado, rode a montagem completa para evitar misturar versões.
 
 Os braços são calculados no espaço do tórax antes da projeção em tela. As passagens de bola usam rastros nas bordas. A câmera acompanha o quique, o recuo e a rotação do salto. O arquivo [PADRAO-NICO.md](../PADRAO-NICO.md) descreve a aplicação desses controles em novas cenas.
+
+## Revisão de rosto e mãos
+
+O desenho de mãos é compartilhado pelos adversários e por Nico. A torcida tem um ciclo de movimento próprio. O enquadramento desloca a escola, a arquibancada e o piso em velocidades diferentes. A montagem mantém o tempo da gravação original.
+
+[Comparação em movimento](Comparativo.mp4) com a versão anterior ce13d75. Para repetir o teste com outra versão local, execute `python comparar.py caminho-do-video-anterior.mp4`. O vídeo lado a lado é silencioso e mantém a velocidade original dos trechos.

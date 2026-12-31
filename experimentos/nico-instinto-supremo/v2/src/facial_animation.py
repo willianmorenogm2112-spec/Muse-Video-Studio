@@ -220,9 +220,24 @@ def draw_mouth(
     canvas.save()
     canvas.scale(w_scale, 1.0)
 
-    if mood == "shocked":
+    if open_amt > 0.075:
+        height = 1.8 + 12 * open_amt
+        width = 13 + 4 * math.sin(open_amt * math.pi)
+        draw_oval(canvas, 0x70152B, 0, 1, width, height, 3, INK)
+        if height > 5:
+            draw_oval(
+                canvas, 0xFF807A, 0, 1 + height * 0.47, width * 0.61, height * 0.29
+            )
+            draw_line(
+                canvas,
+                WHITE,
+                2.5,
+                (-width * 0.54, -height * 0.38),
+                (width * 0.54, -height * 0.38),
+            )
+    elif mood == "shocked":
         # Wavy startled gasp or gritted tension
-        open_h = 11.0 + 5.0 * open_amt + 1.5 * math.sin(t_s * 24.0)
+        open_h = 4.8 + 1.3 * math.sin(t_s * 6.0)
         draw_oval(canvas, 0x7A172D, 0, 0, 15.0, open_h, 3.4, INK)
         draw_path(canvas, WHITE, [(-11, -open_h * 0.45), (11, -open_h * 0.45), (8, -open_h * 0.12), (-8, -open_h * 0.12)])
         draw_oval(canvas, 0xFF7B73, 0, open_h * 0.45, 9.0, max(2.5, open_h * 0.34))
@@ -371,93 +386,102 @@ def draw_nico_head(
     # Smoothly morph jaw silhouette between round front chibi and sculpted 3/4/profile nose+chin!
     prof_t = max(0.0, min(1.0, (ayaw - 28.0) / 68.0))  # 0 at front, 1 at profile (~96 deg)
 
-    # Far ear hides as face turns past 40 deg; near ear moves backward along head equator
-    near_ear_x = -sgn * (108.0 - 72.0 * (ayaw / 100.0))
-    if ayaw < 48.0:
-        far_ear_x = sgn * (108.0 * (1.0 - ayaw / 65.0))
-        draw_oval(canvas, SKIN, far_ear_x, 19.0, 20.0, 26.0, 4.8)
-        draw_line(canvas, SKIN_SHADE, 3.5, (far_ear_x - sgn * 5, 13), (far_ear_x, 25))
-
-    # Build continuous 2.5D head silhouette
-    if prof_t < 0.15:
-        head_pts = [
-            (-112, -56), (-106, 48, -70, 74), (-26, 102, 0, 106),
-            (68, 96, 102, 52), (114, -56), (0, -106),
-        ]
-    else:
-        # Mirror cleanly along `sgn` (+1 looking right, -1 looking left)
-        p = prof_t
-        fx = sgn
-        jaw_pts = [
-            (-fx * (112 - 22 * p), -56),
-            (-fx * (102 - 28 * p), 52, -fx * (66 - 42 * p), 78),
-            (fx * (18 * p), 104, fx * (42 * p), 96),
-            (fx * (86 + 14 * p), 72, fx * (88 + 16 * p), 50),   # Chin
-            (fx * (92 + 12 * p), 40, fx * (94 + 14 * p), 30),   # Lower lip
-            (fx * (96 + 16 * p), 24),                           # Mouth crease
-            (fx * (100 + 24 * p), 16, fx * (110 + 18 * p), 10), # Anime nose tip
-            (fx * (96 + 4 * p), -12),                           # Eye bridge dip
-            (fx * (102 - 4 * p), -58),                          # Forehead brow
-            (0, -106),
-        ]
-        head_pts = jaw_pts
-
-    draw_path(canvas, 0x1D8FD1 if ghost_mode else SKIN, head_pts, 5.4 if not ghost_mode else 3.0)
-
+    # Continuous curved jaw. Mirror the same geometry for either turn.
+    p = prof_t * prof_t * (3 - 2 * prof_t)
+    q = math.sin(math.radians(min(90, ayaw)))
+    canvas.save()
+    canvas.scale(sgn, 1)
+    for side in (-1, 1):
+        if side == 1 and ayaw > 48:
+            continue
+        ex = side * (107 - (33 if side == 1 else 8) * q)
+        draw_oval(canvas, SKIN, ex, 18, 18, 23, 4)
+        draw_line(
+            canvas,
+            SKIN_SHADE,
+            3,
+            (ex + side * 6, 12),
+            (ex - side * 4, 15, ex + side * 2, 26),
+        )
+    chin = 9 * q + 47 * p
+    head_pts = [
+        (-110 + 14 * p, -49),
+        (-118 + 17 * p, 28, -93 + 12 * p, 62, -65 + 32 * p, 79),
+        (-38 + 42 * p, 96, chin - 16, 102, chin, 102 - 7 * p),
+        (chin + 16, 102 - 7 * p, 82 + 16 * p, 83 - 10 * p, 98 + 2 * p, 49),
+        (105, 34, 108, 24, 109 + 8 * p, 18),
+        (110 + 10 * p, 14, 108 - 3 * p, 9, 110 - 8 * p, 1),
+        (112 - 9 * p, -21, 110 - 12 * p, -49),
+        (68, -120, -68, -120, -110 + 14 * p, -49),
+    ]
+    draw_path(canvas, 0x1D8FD1 if ghost_mode else SKIN, head_pts, 5.1)
+    if not ghost_mode:
+        draw_path(
+            canvas,
+            SKIN_SHADE,
+            [
+                (-105 + 14 * p, 10),
+                (-84 + 12 * p, 68, chin - 28, 88, chin + 8, 92 - 6 * p),
+                (chin + 18, 93 - 6 * p, chin + 8, 98 - 7 * p, chin, 98 - 7 * p),
+                (chin - 16, 98 - 7 * p, -38 + 42 * p, 92, -63 + 32 * p, 75),
+                (-87 + 12 * p, 59, -101 + 14 * p, 39, -105 + 14 * p, 10),
+            ],
+        )
+        draw_line(canvas, SKIN_LIGHT, 3, (90, 45), (86, 52, 80, 56))
+    canvas.restore()
     if ghost_mode:
         canvas.restore()
         return
 
-    # 2-Tone Cel Shadow on jawline & under bangs
-    shade_shift = -sgn * (28.0 * prof_t)
-    draw_path(
-        canvas,
-        SKIN_SHADE,
-        [
-            (-96 + shade_shift * 0.5, 42),
-            (-8, 122, 86 + shade_shift * 0.5, 34),
-            (100, -12),
-            (94, 56, 68, 74),
-            (32, 98, 0, 102),
-            (-76, 76, -96 + shade_shift * 0.5, 42),
-        ],
-    )
-    # Soft warm highlight rim on sunlit cheek
-    draw_line(canvas, SKIN_LIGHT, 4.0, (-sgn * 98, 4), (-sgn * 94, 46, -sgn * 74, 58))
-
-    # Near ear rendered cleanly over back jaw
-    draw_oval(canvas, SKIN, near_ear_x, 22.0, 21.0, 26.0, 4.8)
-    draw_line(canvas, SKIN_SHADE, 3.6, (near_ear_x - sgn * 4, 15), (near_ear_x + sgn * 5, 22, near_ear_x - sgn * 2, 31))
-
     # Project facial plane smoothly along spherical surface
-    face_cx = sgn * math.sin(math.radians(min(84.0, ayaw))) * 64.0
+    face_cx = sgn * math.sin(math.radians(min(86.0, ayaw))) * (49.0 + 19 * p)
     face_scale_x = math.cos(math.radians(min(74.0, ayaw)))
 
-    brow_t = 14.0 if mood in ("ui_serene", "focused") else (-12.0 if mood == "shocked" else 4.0)
+    brow_t = (
+        14.0
+        if mood in ("ui_serene", "focused")
+        else (-12.0 if mood == "shocked" else 4.0)
+    )
     lx_eye, ly_eye = look_xy[0] + sgn * min(4.0, ayaw * 0.08), look_xy[1]
 
     # Far eye (hides past ~68 deg cleanly)
     if ayaw < 68.0:
-        far_x = face_cx + sgn * 50.0 * face_scale_x
+        far_x = face_cx + sgn * 46.0 * face_scale_x
         canvas.save()
         canvas.translate(far_x, 11.0 + pitch_y * 0.32)
         canvas.rotate(sgn * (-7.0 if ui_power > 0.3 else 0.0))
         draw_anime_eye(
-            canvas, ui_power, eye_open, int(sgn), brow_t, lx_eye, ly_eye,
-            yaw_scale=max(0.32, face_scale_x * 0.92), reflect_balls=reflect_balls,
-            t_s=t_s, impact_pulse=ui_power * 0.5,
+            canvas,
+            ui_power,
+            eye_open,
+            int(sgn),
+            brow_t,
+            lx_eye,
+            ly_eye,
+            yaw_scale=max(0.02, face_scale_x * 0.93 * min(1.0, (68 - ayaw) / 18)),
+            reflect_balls=reflect_balls,
+            t_s=t_s,
+            impact_pulse=ui_power * 0.5,
         )
         canvas.restore()
 
     # Near eye
-    near_x = face_cx - sgn * 50.0 * face_scale_x
+    near_x = face_cx - sgn * 46.0 * face_scale_x
     canvas.save()
     canvas.translate(near_x, 11.0 + pitch_y * 0.32)
     canvas.rotate(-sgn * (-7.0 if ui_power > 0.3 else 0.0))
     draw_anime_eye(
-        canvas, ui_power, eye_open, int(-sgn), brow_t, lx_eye, ly_eye,
-        yaw_scale=max(0.45, face_scale_x * 1.04), reflect_balls=reflect_balls,
-        t_s=t_s, impact_pulse=ui_power * 0.5,
+        canvas,
+        ui_power,
+        eye_open,
+        int(-sgn),
+        brow_t,
+        lx_eye,
+        ly_eye,
+        yaw_scale=max(0.62, face_scale_x * 0.93),
+        reflect_balls=reflect_balls,
+        t_s=t_s,
+        impact_pulse=ui_power * 0.5,
     )
     canvas.restore()
 
@@ -480,8 +504,8 @@ def draw_nico_head(
         draw_line(canvas, SKIN_SHADE, 3.2, (nx, 31 + pitch_y * 0.3), (nx - sgn * 4, 39 + pitch_y * 0.3), (nx + sgn * 2, 41 + pitch_y * 0.3))
 
     # Mouth positioned along lower face contour
-    mx = face_cx * 0.96 + sgn * (12.0 * prof_t)
-    my = 68.0 + pitch_y * 0.24
+    mx = face_cx * 0.96 + sgn * (6.0 * prof_t)
+    my = 62.0 + pitch_y * 0.24
     canvas.save()
     canvas.translate(mx, my)
     draw_mouth(canvas, mood, mouth_code, mouth_open, yaw, t_s)

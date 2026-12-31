@@ -56,17 +56,53 @@ def ramp(x, a, b):
     return u * u * (3 - 2 * u)
 
 
-def bg(d):
-    s = skia.Surface(1080, 1920)
+from functools import lru_cache
+
+
+@lru_cache(maxsize=2)
+def fundo(d):
+    s = skia.Surface(1440, 1920)
     c = s.getCanvas()
     c.clear(0xFF191E44)
+    c.translate(180, 0)
     draw_sky_and_buildings(c, 1080, 1920, 835, 1, d, d, 0, 0, blast_wind=0)
-    draw_bleachers_and_crowd(c, 1080, 835, 1, d, "shock" if d else "normal", 0, 0, 0)
-    draw_perspective_court(c, 1080, 1920, 835, 1405, d, d, 0, 0, 0, impact_origin_x=540)
     return s.makeImageSnapshot()
 
 
-day, night = bg(0), bg(0.85)
+@lru_cache(maxsize=64)
+def torcida(d, frame):
+    # A short periodic movement, eased at each reversal.
+    s = skia.Surface(1440, 450)
+    c = s.getCanvas()
+    c.clear(0)
+    c.translate(180, -470)
+    draw_bleachers_and_crowd(
+        c,
+        1080,
+        835,
+        0.43 - 0.39 * cos(frame * pi / 30),
+        d,
+        "shock" if d else "normal",
+        0,
+        0,
+        0,
+    )
+    return s.makeImageSnapshot()
+
+
+def quadra(c, t, z, x, y, d):
+    # Hold the baseline fixed and move distant layers less than the lens.
+    c.save()
+    c.translate(540 + (x - 540) * 0.45, 835 + (y - 960) * 0.09)
+    k = 1 - 0.19 * (1 - 1 / z)
+    c.scale(k, k)
+    c.drawImage(fundo(d), -720, -835)
+    c.restore()
+    c.drawImage(torcida(d, abs(round(t * 30) % 60 - 30)), -180 + (x - 540) * 0.25, 470)
+    draw_perspective_court(c, 1080, 1920, 835, 1405, d, d, 0, 0, 0, impact_origin_x=540)
+    c.drawColor(skia.ColorSetARGB(24, 15, 19, 51))
+    if 25 < t < 35.5:
+        c.drawColor(skia.ColorSetARGB(int(125 * ramp(t, 25, 29)), 18, 17, 55))
 
 
 def label(c, txt, y, size, color):
@@ -88,7 +124,7 @@ def lineup(c, t):
             continue
         x = 540 + j * 202 * u
         y = 1370 - 80 * abs(j) + 8 * sin(t * 6 + j)
-        p = 0.68 + 0.05 * sin(t * 4 + j * 0.23) + 0.25 * ramp(t, 24.36, 25.22)
+        p = 0.68 + 0.05 * sin(t * 4 + j * 0.23) + 0.25 * ramp(t, 22.73, 23.32)
         a, b = draw_rival_player(c, x, y, 1.03 - 0.09 * abs(j), 8, p, 0, t)
         ball(c, a, b, 48, t)
 
@@ -104,7 +140,25 @@ def nico(c, t, f, power, eye=1, step=0):
         ps["mood"] = "focused"
     if t > 52:
         ps["mood"] = "shocked"
-    ps["head_yaw"] += 6 * sin(3 * t)
+    # Eye-line leads the torso through the return and the final feint.
+    ps["head_yaw"] += (
+        3 * sin(2.7 * t)
+        + 17 * pulso(t, 13.45, 0.22)
+        - 20 * pulso(t, 13.86, 0.24)
+        + 23 * pulso(t, 17.14, 0.43)
+        + 14 * pulso(t, 51.05, 0.56)
+    )
+    ps["head_pitch"] += 8 * pulso(t, 52.84, 0.38) - 6 * pulso(t, 36.61, 0.19)
+    ps["hip_y"] += 17 * pulso(t, 36.21, 0.25) - 7 * pulso(t, 36.66, 0.17)
+    for side, hand in [(-1, "lh_"), (1, "rh_")]:
+        delay = t - 0.07 * side
+        ps[hand + "y"] += (
+            6 * sin(delay * 3.6)
+            + 12 * pulso(delay, 36.34, 0.21)
+            - 19 * pulso(delay, 36.79, 0.24)
+        )
+        ps[hand + "x"] += side * (4 * cos(delay * 3.1) + 17 * pulso(delay, 36.84, 0.32))
+
     ps["hip_y"] += 4 * cos(5 * t)
     ps["spine_lean"] += 2 * sin(t * 4) + step * 9
     ps["rf_x"] += step * 154
@@ -133,6 +187,8 @@ def nico(c, t, f, power, eye=1, step=0):
         (57.18, 57.94, 58.42, -1),
     ]:
         gesto(ps, t, *beat)
+    for hand in ("lh_", "rh_"):
+        ps[hand + "y"] = max(ps[hand + "y"], 16.0)
     eye *= piscar(
         t, [3.36, 4.84, 14.12, 17.32, 23.51, 26.41, 43.77, 50.87, 52.64, 55.93, 57.23]
     )
@@ -153,6 +209,12 @@ def nico(c, t, f, power, eye=1, step=0):
         or 55.6 < t < 58.4
         else 0
     )
+    if ps["jump_y"] > 1:
+        lift = min(1, ps["jump_y"] / 440)
+        c.drawOval(
+            skia.Rect.MakeXYWH(540 - 159 + 64 * lift, 1391, 318 - 128 * lift, 32),
+            make_paint(0x17152F, 0, int(109 - 56 * lift)),
+        )
     D.rig.draw(
         c,
         root,
@@ -188,6 +250,8 @@ def render(i):
         c.rotate(r)
         c.scale(z, z)
         c.translate(-x, -y)
+        if not 31.2 <= t < 35.5:
+            quadra(c, t, z, x, y, 0.85 if t < 1.32 or 35.5 <= t < 44.22 else 0)
 
     c.save()
     c.clear(0xFF181432)
@@ -199,7 +263,6 @@ def render(i):
             924,
             -6 + 11 * ramp(t, 0.1, 1.22),
         )
-        c.drawImage(night, 0, 0)
         draw_ui_aura_and_lightning(c, 540, 1405, 0.91, 0, t)
         draw_speedlines_radial(c, 540, 945, t, 46, 0.86, 0xACFFFF, 145)
         nico(c, t, f, 1)
@@ -219,9 +282,9 @@ def render(i):
             or t >= 58.42
         ):
             rid = 5 if 11 < t < 19 else 8
-            p = 0.69 + 0.075 * sin(t * 3)
+            p = 0.69 + 0.038 * sin(t * 3)
             if 11 < t < 14:
-                p = 0.60 + 0.39 * ramp(t, 12.57, 13.16)
+                p = 0.68 - 0.115 * pulso(t, 12.54, 0.25) + 0.31 * ramp(t, 12.57, 13.16)
             if 19 < t < 22:
                 p = 0.65 + 0.32 * ramp(t, 19.55, 20.32)
             if 49 < t < 51:
@@ -245,7 +308,6 @@ def render(i):
                 970 - 149 * (z - 1) + 247 * pulso(t, 20.62, 0.26),
                 3 - 6 * ramp(t, 12.68, 13.32),
             )
-            c.drawImage(day, 0, 0)
             accent = sum(
                 pulso(t, h, 0.17)
                 for h in [1.9, 2.54, 12.46, 15.51, 16.07, 20.32, 45.67, 50.52, 58.92]
@@ -276,7 +338,6 @@ def render(i):
                 970,
                 0,
             )
-            c.drawImage(day, 0, 0)
             if t > 20:
                 lineup(c, t)
             else:
@@ -301,7 +362,6 @@ def render(i):
                 1352,
                 -3 + 5 * step,
             )
-            c.drawImage(day, 0, 0)
             draw_path(
                 c,
                 0xFB3254,
@@ -312,7 +372,7 @@ def render(i):
             nico(c, t, 650 + 8 * sin(t * 3), power, step=step)
         else:
             z, r, y, x = 1.22, 2 - 4 * ramp(t, 25, 30), 960, 540
-            f = 80 + 19 * sin(3 * t)
+            f = 77 + 23 * pulso(t, 23.86, 0.28)
             if t < 5.25 or 23.26 <= t < 25 or t >= 55.61:
                 z, y = (
                     1.69
@@ -356,16 +416,6 @@ def render(i):
                 if 52.33 < t < 53.52:
                     z, y = 2.32, 829
             cam(z, x, y, r)
-            c.drawImage(day, 0, 0)
-            dim = ramp(t, 25, 29) * (1 - 0.61 * ramp(t, 43, 45))
-            if dim:
-                c.drawImage(
-                    night,
-                    0,
-                    0,
-                    skia.SamplingOptions(),
-                    make_paint(WHITE, 0, int(255 * dim)),
-                )
             if 25 <= t < 29.4:
                 D._draw_orbit_balls(c, t * 49, 540, 1020, 405 - 28 * (t - 25), 65)
             if power:
@@ -388,6 +438,17 @@ def render(i):
                     c, 1090 - 494 * u, 1040 - 180 * sin(pi * u), 149 - 83 * u, t * 0.25
                 )
     c.restore()
+    # Motion carried through the cut, with the captions on top.
+    for cut, direction in [
+        (1.32, 1),
+        (13.38, -1),
+        (16.36, 1),
+        (23.26, -1),
+        (35.5, 1),
+        (44.22, -1),
+    ]:
+        if abs(t - cut) < 0.14:
+            passagem(c, t, cut, direction, 0xFFE4A6 if t < 24 else 0xACEDFF)
     if t < 1.32:
         label(c, "INSTINTO SUPERIOR", 294, 76, 0xACFFFF)
     onda(c, t, 20.61, 775, 1240, 0xFFE17E)

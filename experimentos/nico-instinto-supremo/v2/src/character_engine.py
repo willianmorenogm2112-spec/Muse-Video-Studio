@@ -109,46 +109,49 @@ def _draw_articulated_hand(
     col: int,
     shade_col: int,
 ) -> None:
-    ang = math.degrees(math.atan2(forearm_dir[1], forearm_dir[0]))
+    # The palm extends the forearm. Short projections show the knuckles end-on.
+    length = float(np.linalg.norm(forearm_dir))
+    extension = min(1.0, length / 58.0)
     canvas.save()
-    canvas.translate(float(wrist[0]), float(wrist[1]))
-    canvas.rotate(ang)
-    if side_sign < 0:
-        canvas.scale(1.0, -1.0)
-
-    if hand_pose == "fist":
-        draw_oval(canvas, col, 13, 0, 16, 15, 4.2)
-        draw_line(canvas, shade_col, 3.0, (8, -9), (20, -7))
-        draw_line(canvas, shade_col, 3.0, (8, 0), (22, 1))
-        draw_line(canvas, shade_col, 3.0, (8, 8), (19, 8))
-    elif hand_pose == "blade":
-        # Crisp martial chop / parry blade hand
-        draw_path(
-            canvas, col,
-            [(0, -11), (18, -14), (40, -6), (40, 4), (20, 11), (2, 12)],
-            4.0,
-        )
-        draw_path(canvas, col, [(4, -10), (14, -22), (24, -16), (14, -6)], 3.4)
-        draw_line(canvas, shade_col, 2.5, (14, -2), (34, 0))
-    elif hand_pose == "open":
-        # Tense wide defensive spread fingers
-        draw_oval(canvas, col, 12, 0, 15, 13, 3.8)
-        draw_line(canvas, INK, 7.5, (8, -9), (22, -23))
-        draw_line(canvas, col, 4.5, (8, -9), (22, -23))
-        for fy, fa in [(-10, -24), (-3, -8), (4, 8), (11, 22)]:
-            dx = 26 * math.cos(math.radians(fa))
-            dy = 26 * math.sin(math.radians(fa))
-            draw_line(canvas, INK, 7.2, (16, fy), (16 + dx, fy + dy))
-            draw_line(canvas, col, 4.2, (16, fy), (16 + dx, fy + dy))
-    else:  # relaxed
-        draw_path(
-            canvas, col,
-            [(0, -10), (18, -13), (30, -5), (27, 10), (12, 13), (0, 10)],
-            3.8,
-        )
-        draw_line(canvas, shade_col, 2.5, (15, -4), (24, -2))
-        draw_line(canvas, shade_col, 2.5, (15, 4), (24, 5))
-
+    canvas.translate(*map(float, wrist))
+    canvas.rotate(math.degrees(math.atan2(forearm_dir[1], forearm_dir[0])))
+    canvas.scale(0.56 + 0.44 * extension, side_sign)
+    closed = hand_pose == "fist"
+    reach = 25 if closed else (39 if hand_pose in ("open", "blade") else 33)
+    reach = 24 + (reach - 24) * extension
+    edge = 15 if closed else 12
+    outline = [
+        (-6, -9),
+        (3, -10, 7, -edge),
+        (reach - 6, -edge - 2, reach, -edge + 3),
+        (reach + 4, 0, reach - 1, edge - 3),
+        (reach - 6, edge + 2, 9, edge),
+        (3, 10, -6, 9),
+    ]
+    draw_path(canvas, col, outline, 3.5)
+    draw_path(
+        canvas, shade_col, [(1, 7), (reach - 4, 8), (reach - 6, edge, 9, edge - 1)]
+    )
+    if closed:
+        for y in [-5, 3]:
+            draw_line(canvas, shade_col, 2.1, (reach - 7, y), (reach, y + 1))
+    else:
+        for y in [-5, 1, 7]:
+            draw_line(canvas, shade_col, 1.9, (reach - 14, y), (reach - 2, y - 1))
+    thumb = 16 if closed else 22
+    draw_path(
+        canvas,
+        col,
+        [
+            (1, -7),
+            (6, -17, 13, -15),
+            (thumb, -11),
+            (thumb + 3, -6, thumb - 3, -4),
+            (10, -6, 6, -3),
+        ],
+        2.8,
+    )
+    draw_oval(canvas, col, -4, 0, 6, 8)
     canvas.restore()
 
 
@@ -448,7 +451,11 @@ class NicoRig:
                 draw_line(canvas, CYAN, 11.0, wb0, wb1)
 
                 f_dir = wrist - elbow
-                f_dir = f_dir / max(1e-4, float(np.linalg.norm(f_dir)))
+                # When aimed at camera, the projected forearm provides little direction.
+                # Roll the palm toward the outside instead of flipping at zero length.
+                short = max(0.,1.-float(np.linalg.norm(f_dir))/38.)
+                f_dir = f_dir + short**2 * np.array([d*12.,10.])
+
                 _draw_articulated_hand(canvas, wrist, f_dir, hand_pose, float(d), arm_c, arm_s)
 
             elif kind == "ribbons":
@@ -471,7 +478,7 @@ class NicoRig:
                 canvas.save()
                 canvas.translate(float(head_base[0]), float(head_base[1]))
                 canvas.rotate(lean * 0.36)
-                canvas.scale(1.08, 1.08)
+                canvas.scale(.99, 1.01)
                 draw_nico_head(
                     canvas=canvas,
                     head_yaw=head_yaw,
@@ -569,7 +576,7 @@ def draw_rival_player(
     _draw_tapered_limb(canvas, sh_r, el_r, 18, 13, st["skin"], st["shade"])
     _draw_tapered_limb(canvas, el_r, wr_r, 14, 11, st["skin"], st["shade"])
     _draw_tapered_limb(canvas, sh_r, sh_r * 0.5 + el_r * 0.5, 24, 22, st["jersey"], 0x115E48)
-    draw_oval(canvas, st["skin"], wr_r[0], wr_r[1], 16, 15, 3.8)
+    _draw_articulated_hand(canvas,wr_r,wr_r-el_r,"relaxed",1,st["skin"],st["shade"])
 
     # Off arm for counterbalance or laughing stomach-hold
     sh_l = sh + np.array([-46.0, 6.0])
@@ -577,7 +584,7 @@ def draw_rival_player(
     el_l, wr_l = solve_ik_2d(sh_l, target_l, 74.0, 68.0, bend_sign=-1.0)
     _draw_tapered_limb(canvas, sh_l, el_l, 18, 13, st["shade"], st["shade"])
     _draw_tapered_limb(canvas, el_l, wr_l, 14, 11, st["shade"], st["shade"])
-    draw_oval(canvas, st["shade"], wr_l[0], wr_l[1], 15, 14, 3.6)
+    _draw_articulated_hand(canvas,wr_l,wr_l-el_l,"fist",-1,st["skin"],st["shade"])
 
     # Head with anime face & mocking '> <' or intense glare
     hx, hy = sh[0] + lean * 0.4, sh[1] - 102.0
