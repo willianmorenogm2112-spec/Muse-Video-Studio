@@ -1,0 +1,58 @@
+{
+  "engine": "NICO_ENGINE_V5",
+  "version": "5.0.0",
+  "canvas": {
+    "virtual_width": 1080,
+    "virtual_height": 1920,
+    "output_width": 720,
+    "output_height": 1280,
+    "fps": 60
+  },
+  "characters": {
+    "nico": {
+      "scale": 1.42,
+      "jersey_number": "7",
+      "base_palette": {
+        "shirt": "#FFD538",
+        "pants": "#2B2A5C",
+        "hair": "#161632",
+        "scarf": "#4DF7FF",
+        "shoes": "#F03842"
+      },
+      "ui_palette": {
+        "shirt": "#1E56C8",
+        "pants": "#FF8A18",
+        "hair": "#A4B8DC",
+        "scarf": "#98FFFF",
+        "aura": "#58F8FF"
+      }
+    },
+    "cinco": {"rival_id": 5, "power": "curve_control", "jersey": "#1E9C6E"},
+    "oito":  {"rival_id": 8, "power": "bounce_clones", "jersey": "#18A89A"}
+  },
+  "powers": {
+    "ultra_instinct": {
+      "stages": 10,
+      "aura_layers": ["outer_pillar", "spectral_silhouette", "turbulent_flames", "core_halo", "branching_lightning", "curl_particles"],
+      "impact_frames_bnw": true,
+      "ground_cracks": true,
+      "debris_levitation": true,
+      "ghost_afterimages": true
+    }
+  },
+  "camera_presets": [
+    "extreme_close_up", "close_up", "medium", "american", "wide",
+    "low_angle", "high_angle", "dutch", "overhead", "pov",
+    "over_the_shoulder", "tracking", "dolly_in", "dolly_out", "dolly_zoom",
+    "whip_pan", "crash_zoom", "orbit", "ball_follow", "ground_skim", "high_speed_side"
+  ],
+  "audio_mastering": {
+    "sample_rate": 48000,
+    "target_lufs": -15.0,
+    "max_true_peak_dbtp": -1.2,
+    "voice_sidechain_duck_music": 0.34,
+    "voice_sidechain_duck_sfx": 0.22,
+    "preserve_voice": "voz.wav (Gemini 3.8 Flash TTS - Mako)",
+    "preserve_music": "trilha.mp3 (Lyria)"
+  }
+}

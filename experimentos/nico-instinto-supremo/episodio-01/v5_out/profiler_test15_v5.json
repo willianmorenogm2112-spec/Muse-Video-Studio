@@ -1,0 +1,89 @@
+{
+  "render_s": 298.1,
+  "modules": {
+    "character.nico_draw_v5": {
+      "calls": 1241,
+      "total_ms": 45973.28
+    },
+    "cinema.camera_v5": {
+      "calls": 1000,
+      "total_ms": 17.09
+    },
+    "cinema.transformation_v5": {
+      "calls": 1000,
+      "total_ms": 25.84
+    },
+    "face.eye_macro_v5": {
+      "calls": 273,
+      "total_ms": 22858.47
+    },
+    "face.nico_head_v5": {
+      "calls": 1241,
+      "total_ms": 18727.38
+    },
+    "hands.draw_v5": {
+      "calls": 2482,
+      "total_ms": 2208.38
+    },
+    "ik.arm_3d": {
+      "calls": 1454,
+      "total_ms": 68.24
+    },
+    "ik.leg_2d": {
+      "calls": 1454,
+      "total_ms": 64.81
+    },
+    "mesh.limb_build": {
+      "calls": 4964,
+      "total_ms": 725.74
+    },
+    "mesh.limb_draw": {
+      "calls": 4964,
+      "total_ms": 9610.58
+    },
+    "mesh.neck_draw": {
+      "calls": 727,
+      "total_ms": 407.89
+    },
+    "mesh.torso_draw": {
+      "calls": 1241,
+      "total_ms": 7676.89
+    },
+    "motion.action_accents": {
+      "calls": 539,
+      "total_ms": 31.92
+    },
+    "motion.primitive": {
+      "calls": 727,
+      "total_ms": 2.57
+    },
+    "skeleton.solve_v5": {
+      "calls": 727,
+      "total_ms": 317.97
+    },
+    "skeleton.step_physics_v5": {
+      "calls": 727,
+      "total_ms": 941.99
+    },
+    "vfx.aura_v5": {
+      "calls": 585,
+      "total_ms": 51862.77
+    },
+    "vfx.debris_v5": {
+      "calls": 232,
+      "total_ms": 516.71
+    },
+    "vfx.gpu_compositor_v5": {
+      "calls": 920,
+      "total_ms": 20711.21
+    },
+    "vfx.shockwave_v5": {
+      "calls": 100,
+      "total_ms": 205.07
+    },
+    "vfx.speedlines_v5": {
+      "calls": 616,
+      "total_ms": 3143.85
+    }
+  }
+}
