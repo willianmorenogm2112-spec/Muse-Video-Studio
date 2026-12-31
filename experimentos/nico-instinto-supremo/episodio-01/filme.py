@@ -31,6 +31,7 @@ face.HAIR_UI_BASE, face.HAIR_UI_MID = 0x97A5C8, 0xE4EBFF
 colors = "GOLD_SHIRT ORANGE_SHADE PANTS_BASE PANTS_SHADE PANTS_STRIPE".split()
 base = [getattr(ch, k) for k in colors]
 battle = [0x2155BC, 0x13285D, 0xFF8C16, 0xDF4812, 0xFFB237]
+from cortes import alto, painel
 from impactos import onda, passagem
 from atuacao import gesto, piscar, envelope, pulso
 
@@ -268,9 +269,19 @@ def render(i):
         draw_speedlines_radial(c, 540, 945, t, 46, 0.86, 0xACFFFF, 145)
         nico(c, t, f, 1)
         D._draw_dodge_ball_act(c, f, (540, 1405))
+    elif 17.18 <= t < 19 or 26.2 <= t < 27.25 or 46.2 <= t < 48.13:
+        alto(c, t)
     elif 31.2 <= t < 35.5:
         f = int(np.interp(t, [31.2, 33.93, 34.22, 35.5], [287, 315, 335, 351]))
-        cam(1.04 + 0.1 * (t - 31.2))
+        if t < 33.96:
+            cam(1.03 + 0.19 * ramp(t, 31.2, 33.96))
+        else:
+            cam(
+                1.56 - 0.38 * ramp(t, 33.96, 34.49),
+                540,
+                960,
+                -3 * (1 - ramp(t, 33.96, 34.49)),
+            )
         D._draw_eye_macro_shot(c, f, D.trans_states[f], D.cam_states[f])
     else:
         if (
@@ -303,12 +314,19 @@ def render(i):
                     ramp(t, 44.22, 46.16) if t < 48 else 0,
                     ramp(t, 58.5, 59.24),
                 )
-            cam(
-                z,
-                603 - 18 * pulso(t, 20.63, 0.36),
-                970 - 149 * (z - 1) + 114 * pulso(t, 20.62, 0.3),
-                3 - 6 * ramp(t, 12.68, 13.32),
-            )
+            if 12.17 <= t < 12.92:
+                # Close on the ball and windup, before cutting back on release.
+                z = 2.32 + 0.14 * ramp(t, 12.17, 12.92)
+                cam(z, 718, 858, 7 - 9 * ramp(t, 12.17, 12.92))
+            elif 45.02 <= t < 46.2:
+                cam(3.04 + 0.36 * ramp(t, 45.02, 46.2), 594, 766, -4)
+            else:
+                cam(
+                    z,
+                    603 - 18 * pulso(t, 20.63, 0.36),
+                    970 - 149 * (z - 1) + 114 * pulso(t, 20.62, 0.3),
+                    3 - 6 * ramp(t, 12.68, 13.32),
+                )
             accent = sum(
                 pulso(t, h, 0.17)
                 for h in [1.9, 2.54, 12.46, 15.51, 16.07, 20.32, 45.67, 50.52, 58.92]
@@ -418,6 +436,23 @@ def render(i):
                 z = 1.26 + 0.25 * ramp(t, 50.77, 52.3)
                 if 52.33 < t < 53.52:
                     z, y = 2.32, 829
+            if 3.92 <= t < 5.25:
+                z, y, x, r = 2.77 + 0.19 * ramp(t, 3.92, 5.25), 827, 535, -3
+            elif 29.13 <= t < 31.2:
+                z, y, r = 2.7 + 0.45 * ramp(t, 29.13, 31.2), 828, 0
+            elif 37.36 <= t < 38.94:
+                z, y, x, r = (
+                    2.61 - 0.22 * ramp(t, 37.36, 38.94),
+                    816,
+                    545 + 48 * ramp(t, 37.36, 38.94),
+                    -4,
+                )
+            elif 39.58 <= t < 40.16:
+                z, y, x = 1.43, 958, 544
+            elif 42.91 <= t < 44.22:
+                z, y, r = 1.79 + 0.44 * ramp(t, 42.91, 44.22), 828, 3
+            elif 57.24 <= t < 58.42:
+                z, y, r = 1.81, 726, 0
             cam(z, x, y, r)
             if 25 <= t < 29.4:
                 D._draw_orbit_balls(c, t * 49, 540, 1020, 405 - 28 * (t - 25), 65)
@@ -428,24 +463,35 @@ def render(i):
             if 35.5 < t < 43 or 16.4 < t < 17.45:
                 draw_speedlines_radial(c, 540, 945, t, 48, 0.86, 0xACFFFF, 165)
             nico(c, t, f, power, 1 - ramp(t, 29.22, 29.71) + ramp(t, 33, 34))
-            if 13.38 <= t < 14 or 16.36 <= t < 18.94:
+            if 13.38 <= t < 14 or 16.36 <= t < 17.18:
                 u = (t - 13.38) / 0.62 if t < 14 else (t - 16.36) / 2.58
                 bx = 1200 - 1540 * u if t < 14 else -115 + 1380 * (1 - (1 - u) ** 3)
                 by = 520 - 112 * sin(pi * u) if t < 14 else 483 + 820 * u * u
                 ball(c, bx, by, 78 + 68 * u, t, -36 if t < 14 else 35, 18)
             if 38 < t < 43.1:
                 D._draw_dodge_ball_act(c, f, (540, 1405))
-            if 46.2 < t < 48.13 or 50.77 < t < 52.33:
-                u = (t - 46.2) / 1.93 if t < 49 else (t - 50.77) / 1.56
+            if 50.77 < t < 52.33:
+                u = (t - 50.77) / 1.56
                 ball(
                     c, 1090 - 494 * u, 1040 - 180 * sin(pi * u), 149 - 83 * u, t * 0.25
                 )
     c.restore()
+    if 57.24 <= t < 58.42:
+        painel(
+            c,
+            t,
+            lambda layer: draw_rival_player(layer, 427, 1660, 3.56, 8, 0.66, 0, t, 0),
+        )
     # Motion carried through the cut, with the captions on top.
     for cut, direction in [
         (1.32, 1),
         (13.38, -1),
         (16.36, 1),
+        (17.18, 1),
+        (26.2, -1),
+        (38.94, 1),
+        (46.2, -1),
+        (57.24, 1),
         (23.26, -1),
         (35.5, 1),
         (44.22, -1),

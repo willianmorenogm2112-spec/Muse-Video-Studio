@@ -47,8 +47,25 @@ Os braços são calculados no espaço do tórax antes da projeção em tela. As 
 
 O desenho de mãos é compartilhado pelos adversários e por Nico. A torcida tem um ciclo de movimento próprio. O enquadramento desloca a escola, a arquibancada e o piso em velocidades diferentes. A montagem mantém o tempo da gravação original.
 
-[Comparação em movimento](Comparativo.mp4) com a versão anterior 0230829. Para repetir o teste com outra versão local, execute `python comparar.py caminho-do-video-anterior.mp4`. O vídeo lado a lado é silencioso e mantém a velocidade original dos trechos.
+[Comparação em movimento](Comparativo.mp4) com a versão anterior fb0a717. Para repetir o teste com outra versão local, execute `python comparar.py caminho-do-video-anterior.mp4`. O vídeo lado a lado é silencioso e mantém a velocidade original dos trechos.
 
 ## Apoio e arremesso
 
-O comparativo mostra a aposta, o lançamento do Cinco, o quique do Oito, as esquivas e o passo final. O módulo compartilhado `apoio.py` controla os dois braços dos rivais e a projeção dos joelhos. Os pés usam alvos definidos por pose. Durante o salto, a altura controla a passagem para a rotação livre. Para validar os controles, rode `python -m unittest discover -s ../v2/src`.
+O comparativo mostra o arremesso, a curva, o cerco, a transformação, o recuo e a conversa final. O módulo compartilhado `apoio.py` controla os dois braços dos rivais e a projeção dos joelhos. Os pés usam alvos definidos por pose. Durante o salto, a altura controla a passagem para a rotação livre. Para validar os controles, rode `python -m unittest discover -s ../v2/src`.
+
+## Edição de câmera
+
+![Planos da edição](planos.jpg)
+
+| Tempo | Escolha de câmera | Função |
+| --- | --- | --- |
+| 3,92 s | Aproximação na resposta de Nico | Mostrar a confiança antes da partida |
+| 12,17 s | Detalhe da bola e da mão | Antecipar a soltura |
+| 17,18 s | Vista de cima com rastro | Explicar por que a bola volta por trás |
+| 26,20 s | Plano superior com cinco vetores | Mostrar Nico cercado |
+| 29,13–35,50 s | Rosto, olho e aproximação na abertura da pálpebra | Marcar a mudança de poder |
+| 37,36–44,22 s | Retrato, esquiva mais próxima, salto aberto e reação | Alternar escala sem cortar o giro no ar |
+| 45,02–48,13 s | Expressão do Oito e vista superior do recuo | Mostrar a descoberta da estratégia |
+| 57,24 s | Divisão diagonal | Reunir os dois jogadores antes da resposta |
+
+A vista superior é um desenho esquemático animado. A posição do jogador e a trajetória são compostas para esse ângulo em cortes.py. Os planos frontais continuam usando o esqueleto articulado. A montagem mantém a duração e a narração anteriores. Os efeitos novos estão na mixagem de som.py.

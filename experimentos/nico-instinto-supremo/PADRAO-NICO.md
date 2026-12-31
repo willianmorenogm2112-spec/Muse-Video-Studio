@@ -56,3 +56,7 @@ Separe cidade, arquibancada e piso. Mova o fundo mais devagar que o primeiro pla
 No módulo apoio.py, o pé acompanha o alvo da pose no chão. Defina alvos iguais nos quadros em que o pé precisa ficar parado. Para um passo, marque a elevação antes de deslocar o alvo. Evite pedir uma distância do quadril ao tornozelo maior que a soma da coxa e da canela. O motor prioriza o contato e pode alongar a perna se a pose exceder o alcance.
 
 Use o giro do quadril para orientar o joelho gradualmente. O ângulo do corpo sozinho não indica que o personagem saiu do chão. Para lançar, conduza o gesto pelo ombro, atrase a extensão do antebraço e anime o outro braço em contrapeso. Confira o instante da soltura, o contato com o piso e a recuperação.
+
+## Montagem de câmera
+
+Use o plano superior quando a trajetória não puder ser lida de frente. Em cortes.py a vista superior foi desenhada para a queimada. Ao adaptar a outra ação, redefina as posições e o caminho da bola. Monte o detalhe da preparação antes da soltura e volte ao plano aberto para mostrar o efeito. Em saltos, preserve o enquadramento entre a decolagem e o pouso. Use o recorte diagonal para reações simultâneas e mantenha a boca e a legenda livres. Compare os mesmos quadros sem som para avaliar a leitura antes da mixagem.
