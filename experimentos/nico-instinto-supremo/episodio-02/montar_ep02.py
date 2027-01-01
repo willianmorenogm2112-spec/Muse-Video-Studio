@@ -11,7 +11,7 @@ from pathlib import Path
 os.environ["OPENBLAS_NUM_THREADS"] = "1"
 EP2_DIR = Path(__file__).resolve().parent
 EP1_DIR = EP2_DIR.parent / "episodio-01"
-V5_OUT = EP2_DIR / "v5_out"
+V5_OUT = EP2_DIR / "v57_final"
 V5_OUT.mkdir(exist_ok=True)
 
 # Exact shot cuts (frames at 60 fps)
@@ -45,9 +45,9 @@ if __name__ == "__main__":
     from engine_v5.sound_design.sfx_ep02 import build_ep02_full_mix
 
     mix_wav = V5_OUT / "mix_ep02_full.wav"
-    build_ep02_full_mix(EP2_DIR / "voz.wav", EP1_DIR / "trilha.mp3", mix_wav, 48.0)
+    build_ep02_full_mix(EP2_DIR / "voz.wav", EP2_DIR / "trilha57.flac", mix_wav, 48.0)
 
-    final_mp4 = V5_OUT / "Nico-02-V5.mp4"
+    final_mp4 = V5_OUT / "Nico-02-V5.7.mp4"
     mux_and_master_audio(cena_mp4, mix_wav, final_mp4)
 
     sp.run([sys.executable, str(EP2_DIR / "filme_ep02_full.py"), "board"], check=True)

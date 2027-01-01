@@ -139,7 +139,7 @@ class NicoCharacterV5:
             pal = get_nico_palette(ui_power, hp)
 
             rx, ry = float(root_xy[0]), float(root_xy[1])
-            sx, sy = squash_stretch_volume(1.0 / float(p["squash_y"]))
+            sx, sy = squash_stretch_volume(float(p["squash_y"]))
             hip_local = np.array([float(p["hip_x"]), float(p["hip_y"]) - float(p["jump_y"])], dtype=float)
             roll = float(p["body_roll"])
             lean = float(p["spine_lean"])
@@ -231,8 +231,9 @@ class NicoCharacterV5:
                     hip_w = 57.0 * max(0.76, abs(math.cos(math.radians(pelvis_yaw * 0.5))))
                     sh_w = 64.0 * w_cos
 
-                    p_bl = np.array([-hip_w, 12.0])
-                    p_br = np.array([hip_w, 12.0])
+                    hem = phys.get("hem", 0.)
+                    p_bl = np.array([-hip_w + hem, 12. + hem * .45])
+                    p_br = np.array([hip_w + hem, 12. - hem * .45])
                     p_tl = skel.chest + rot2(lean) @ np.array([-sh_w, -14.0])
                     p_tr = skel.chest + rot2(lean) @ np.array([sh_w, -14.0])
 
@@ -287,16 +288,16 @@ class NicoCharacterV5:
                     slv_sh = 0x115C78 if ghost_mode else pal.shirt_shade2
 
                     # True velocity-based sakuga smear arc on fast hand swings
-                    hand_world = world_hip + wr * self.scale
+                    hand_world = world_hip + rot2(roll) @ (wr * [sx, sy] * self.scale)
                     prev_h = self.prev_l_hand_world if side == -1 else self.prev_r_hand_world
                     hand_pose = arm["hand_pose"]
                     if not ghost_mode and prev_h is not None:
                         dv = hand_world - prev_h
                         spd = float(np.linalg.norm(dv))
                         if 20.0 < spd < 165.0:
-                            dv_n = dv / max(1e-4, spd)
+                            dv_n = unit2((rot2(-roll) @ dv) / [sx, sy])
                             p_perp = perp2(dv_n)
-                            trail_p = wr - dv_n * min(96.0, spd * 1.25)
+                            trail_p = wr - dv_n * min(96.0, spd * 1.25 / self.scale)
                             smear_col = WHITE if ui_power > 0.35 else pal.skin_light
                             draw_path(
                                 canvas, smear_col,
@@ -370,6 +371,8 @@ class NicoCharacterV5:
                 elif kind == "head":
                     canvas.save()
                     canvas.translate(float(skel.head_base[0]), float(skel.head_base[1]))
+                    # Preserve facial proportions around the animated neck pivot.
+                    canvas.scale(1.0 / sx, 1.0 / sy)
                     canvas.rotate(lean * 0.36)
                     draw_nico_head_v5(
                         canvas=canvas,

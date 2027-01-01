@@ -139,10 +139,18 @@ class HierarchicalRigV5:
                 self.prev_elbows_3d.clear()
                 self.prev_knees_2d.clear()
 
+            # Translate squash cues into joint motion, never scale the silhouette.
+            load = clamp(1. - float(p["squash_y"]), -.17, .25)
+            p["squash_y"] = 1.
+            p["hip_y"] += 80. * load
+            p["spine_lean"] += load * 9.
+            p["head_pitch"] -= load * 12.
             # Natural hierarchical follow-through delays (pelvis leads -> spine -> shoulders -> head -> hands)
             if continuous and self.prev_pose is not None:
                 for key, lag in (
-                    ("spine_lean", 0.16),
+                    ("hip_y", .32),
+                    ("hip_x", .28),
+                    ("spine_lean", 0.24),
                     ("chest_yaw", 0.14),
                     ("head_yaw", 0.22),
                     ("head_pitch", 0.28),
@@ -159,7 +167,7 @@ class HierarchicalRigV5:
             p["head_pitch"] = clamp(float(p["head_pitch"]), -34.0, 34.0)
             p["spine_lean"] = clamp(float(p["spine_lean"]), -54.0, 54.0)
 
-            sx, sy = squash_stretch_volume(1.0 / float(p["squash_y"]))
+            sx, sy = squash_stretch_volume(float(p["squash_y"]))
             p["hip_y"] = compensate_hip_for_feet(p, sx, sy, max_leg_reach=221.0)
 
             lean = float(p["spine_lean"])
@@ -168,11 +176,11 @@ class HierarchicalRigV5:
             chest_yaw = float(p["chest_yaw"])
 
             # 3-segment curved spine: pelvis -> lumbar -> thoracic -> chest -> neck -> head
-            spine_len = 148.0 * math.cos(math.radians(arch * 0.55))
+            spine_len = 148.0
             pelvis = np.array([0.0, 0.0], dtype=float)
-            lumbar = rot2(lean * 0.45) @ np.array([0.0, -spine_len * 0.34])
+            lumbar = rot2(lean * 0.45 - arch * .25) @ np.array([0.0, -spine_len * 0.34])
             thoracic = lumbar + rot2(lean * 0.85) @ np.array([0.0, -spine_len * 0.34])
-            chest = thoracic + rot2(lean * 1.12) @ np.array([0.0, -spine_len * 0.32])
+            chest = thoracic + rot2(lean * 1.12 + arch * .25) @ np.array([0.0, -spine_len * 0.32])
             neck = chest + rot2(lean * 0.82) @ np.array([0.0, -34.0])
             head_base = chest + rot2(lean * 0.72) @ np.array([0.0, -106.0])
 
@@ -276,6 +284,12 @@ class HierarchicalRigV5:
         """Advances skeleton, inextensible headband ribbons, and hair springs in world space."""
         with PROFILER.track("skeleton.step_physics_v5"):
             frame_idx = round(t_s * 60.0)
+            # Discontinuous travel must not drag hair, ribbons or IK history.
+            if self.prev_hip_world is not None:
+                hip = np.asarray(root_xy) + self.scale * np.array([
+                    pose["hip_x"], pose["hip_y"] - pose["jump_y"]])
+                if np.linalg.norm(hip - self.prev_hip_world) > 170 * self.scale:
+                    self.reset_temporal()
             skel, continuous = self.solve_skeleton(pose, frame_idx)
             p = skel.resolved_pose
 
@@ -283,7 +297,7 @@ class HierarchicalRigV5:
                 float(root_xy[0]) + self.scale * float(p["hip_x"]),
                 float(root_xy[1]) + self.scale * (float(p["hip_y"]) - float(p["jump_y"])),
             ], dtype=float)
-            sx, sy = squash_stretch_volume(1.0 / float(p["squash_y"]))
+            sx, sy = squash_stretch_volume(float(p["squash_y"]))
             basis = rot2(float(p["body_roll"])) @ np.diag([sx, sy]) * self.scale
 
             anchor_off, _ = proj3(-34.0, -10.0, -24.0, float(p["head_yaw"]), float(p["head_pitch"]))
@@ -312,6 +326,11 @@ class HierarchicalRigV5:
                 )
                 pts_out["ribbon_b" if k else "ribbon_a"] = pts
 
+            if not continuous:
+                self.hem, self.hem_speed = 0., 0.
+            force = np.clip(-delta[0] * .65 + wind_x + 2 * math.sin(7*t_s), -13., 13.)
+            self.hem_speed = .76 * self.hem_speed + .14 * (force - self.hem)
+            self.hem = float(np.clip(self.hem + self.hem_speed, -14., 14.))
             self.prev_hip_world = hip_world.copy()
             target_h = (
                 -float(delta[0]) * 0.72
@@ -327,5 +346,6 @@ class HierarchicalRigV5:
                 "ribbon_a": pts_out["ribbon_a"],
                 "ribbon_b": pts_out["ribbon_b"],
                 "hair_offsets": self.hair_springs.copy(),
+                "hem": self.hem,
                 "continuous": continuous,
             }

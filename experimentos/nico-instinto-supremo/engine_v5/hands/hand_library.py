@@ -118,33 +118,19 @@ def draw_hand_v5(
             )
 
         elif pose == "open" or pose == "guard":
-            # Splayed 4-finger anime palm (guard curls slightly more defensively)
-            spread = 1.0 if pose == "open" else 0.72
-            draw_path(
-                canvas, skin_col,
-                [(-6, -9), (8, -13), (18, -12), (18, 12), (6, 13), (-6, 9)],
-                lw * 0.9,
-            )
-            # Individual sculpted fingers
-            fingers = [
-                (-9 * spread, 36, -12 * spread),
-                (-3 * spread, 40, -4 * spread),
-                (3 * spread, 38, 4 * spread),
-                (9 * spread, 32, 11 * spread),
-            ]
-            for y0, tip_x, tip_y in fingers:
-                draw_path(
-                    canvas, skin_col,
-                    [(14, y0 - 2.6), (tip_x, tip_y - 2.2), (tip_x + 3, tip_y, tip_x, tip_y + 2.2), (14, y0 + 2.6)],
-                    lw * 0.78,
-                )
-            draw_path(canvas, shade_col, [(2, 5), (17, 6), (16, 12), (4, 11)])
-            # Thumb angled outward cleanly
-            draw_path(
-                canvas, skin_col,
-                [(1, -8), (8, -20, 22, -19), (25, -15, 19, -11), (10, -9, 4, -5)],
-                lw * 0.82,
-            )
+            # One outer contour keeps the fingers joined at small screen sizes.
+            spread = 1. if pose == "open" else .74
+            canvas.save()
+            canvas.scale(1., spread)
+            draw_path(canvas, skin_col, [
+                (-6,-8),(3,-9),(12,-19,20,-17),(22,-15,15,-10),
+                (33,-12),(40,-11,36,-6),(23,-4),(39,-5),
+                (44,-2,39,1),(24,2),(36,3),(41,6,35,8),
+                (22,8),(30,10),(34,14,27,14),(9,12),(-6,8)
+            ], lw * .88)
+            draw_path(canvas, shade_col, [(-4,4),(11,7),(26,12),(10,11),(-4,7)])
+            draw_line(canvas, shade_col, 1.6, (8,-7), (14,-2))
+            canvas.restore()
 
         elif pose == "energy":
             # Ultra Instinct martial knife-hand / sleek blade palm

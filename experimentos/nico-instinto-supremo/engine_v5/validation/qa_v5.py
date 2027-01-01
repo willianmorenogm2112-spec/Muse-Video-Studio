@@ -21,7 +21,7 @@ sys.path.insert(0, str(ROOT_EXP / "v2" / "src"))
 from engine_v5.animation.motion_library import MOTION_PRIMITIVES, apply_motion_primitive
 from engine_v5.cameras.cinematography import SHOT_PRESETS, CameraRigV5, evaluate_transformation_v5
 from engine_v5.character.nico_v5 import NicoCharacterV5
-from engine_v5.character.rivals_v5 import draw_rival_player_v5, tap_arm
+from engine_v5.character.rivals_v5 import draw_rival_player_v5, tap_arm, sprint_foot
 from engine_v5.core.colors import energy_transition_rgb, get_nico_palette
 from engine_v5.core.math_utils import PROFILER
 from engine_v5.facial_animation.face_v5 import EXPRESSIONS, draw_nico_head_v5
@@ -48,6 +48,50 @@ class TestNicoEngineV5(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
         cls.pose_eval = PoseEvaluator(get_instinto_keyframes(), 720)
+
+    def test_sprint_plant_and_loop(self):
+        for t in np.linspace(-.78,.78,61):
+            foot, angle = sprint_foot(math.pi+t)
+            np.testing.assert_allclose(foot*1.48 + [131*t,0], [0,0], atol=1e-7)
+            self.assertAlmostEqual(angle, 0., places=10)
+        for t in np.linspace(0,math.tau,120):
+            a, b = sprint_foot(t), sprint_foot(t+math.tau)
+            np.testing.assert_allclose(a[0], b[0], atol=1e-7)
+            self.assertAlmostEqual(a[1], b[1])
+
+    def test_cut_discards_inertia(self):
+        rig = NicoCharacterV5(scale=1.42)
+        pose = self.pose_eval.sample(652)
+        for i,x in enumerate([300,304,900]):
+            state = rig.step_physics((x,1400),pose,i/60,1.,2.)
+            self.assertEqual(state["continuous"], i == 1)
+        clean = NicoCharacterV5(scale=1.42).step_physics((900,1400),pose,2/60,1.,2.)
+        for name in ("hem","hair_offsets","ribbon_a"):
+            np.testing.assert_allclose(state[name],clean[name])
+
+    def test_rigid_spine_and_head_pivot(self):
+        actor = NicoCharacterV5(scale=1.42)
+        for frame in range(0,720,2):
+            pose = self.pose_eval.sample(frame)
+            skel, _ = actor.rig.solve_skeleton(pose, frame)
+            self.assertEqual(skel.resolved_pose["squash_y"], 1.)
+            nodes = (skel.pelvis, skel.spine_lumbar, skel.spine_thoracic, skel.chest, skel.head_base)
+            for a,b,length in zip(nodes,nodes[1:],(148*.34,148*.34,148*.32,106)):
+                self.assertAlmostEqual(np.linalg.norm(b-a), length, places=6)
+
+    def test_acting_sweep(self):
+        from engine_v5.animation.acting57 import act, KEYS
+        for name,keys in KEYS.items():
+            rig = NicoCharacterV5(scale=1.42)
+            base = self.pose_eval.sample(104 if name=="protest" else 652)
+            for i in range(round(keys[-1][0]*60)+1):
+                pose = act(base,name,i/60)
+                state = rig.step_physics((540,1405),pose,i/60,1.,2.)
+                for arm in state["skeleton"].arms.values():
+                    for a,b,limit in [("shoulder","elbow",82),("elbow","wrist",76)]:
+                        length = np.linalg.norm(arm[a]-arm[b])
+                        self.assertGreater(length, 1.)
+                        self.assertLessEqual(length,limit+.01)
 
     def test_fabrik_and_arm_lengths_and_continuity(self) -> None:
         # 2D FABRIK preserves bone lengths

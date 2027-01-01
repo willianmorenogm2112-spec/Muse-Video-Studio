@@ -59,6 +59,19 @@ def build_ep02_full_mix(
         [0.20, 0.16, 0.92, 0.62, 0.88, 0.95, 1.00, 0.65, 0.72, 0.38, 0.10, 0.00, 0.00, 0.45, 0.00, 0.00, 0.55, 0.12, 0.00, 0.35, 0.00],
     )[:, None]
 
+    if music_path.stem == "trilha57":
+        # This score's final sting peaks at 43.8. Place it after the reveal.
+        tail = music[int(39.5*R):].copy()
+        music[int(39.5*R):] = 0
+        start = int(42.5*R)
+        if start < n_samples:
+            music[start:] = tail[:n_samples-start]
+        env = np.interp(t_arr,
+            [0, .78, .88, 3.2, 8.9, 9.35, 13.75, 17.4, 22.45, 24, 31.25, 34.4, 34.8,
+             38.1, 38.9, 39.32, 42.5, 44.75, 46.3, 46.8, 47.45, 48],
+            [.48, .3, 1.1, .82, .78, 1.35, .9, 1.24, 1.08, 1.42, 1.1, .42, 0,
+             0, .84, 0, 0, .45, .75, 1.5, .85, 0])[:, None]
+
     duck_m = _compute_sidechain_duck(voice, depth=0.38)
     duck_s = _compute_sidechain_duck(voice, depth=0.22)
     sfx = np.zeros((n_samples, 2), dtype=np.float32)
@@ -80,7 +93,7 @@ def build_ep02_full_mix(
 
     # 4. Golden Teleport activation + 4 rapid teleports (15.0s, 17.5s, 18.6s, 19.6s, 20.6s)
     _add_stereo(sfx, 15.05, _synth_sub_impact(0.58, 0.46, 0.90, 0.45), 0.0)
-    for tt, pan in ((17.45, -0.65), (18.45, 0.65), (19.45, -0.55), (20.45, 0.35)):
+    for tt, pan in ((17.45, -0.65), (18.10, 0.65), (18.95, 0.55), (19.85, 0.35)):
         _add_stereo(sfx, tt, _synth_teleport_zap(rng, 0.30, 0.40), pan, -pan * 0.5)
         _add_stereo(sfx, tt, _synth_sub_impact(0.42, 0.36, 0.98, 0.38), pan * 0.2)
 

@@ -1,4 +1,4 @@
-"""NICO ENGINE V5.5 — Episode 02 Full 48s ('Sempre no Mesmo Lugar') with Visemes, Sprint Locomotion, Back-View Twist,
+"""NICO ENGINE V5.7 — Episode 02 Full 48s ('Sempre no Mesmo Lugar') with Visemes, Sprint Locomotion, Back-View Twist,
 Living Sunset Environment, Camera Pitch, Rule-of-Thirds, Insert Shots, Whip-Pans & GPU Speedlines.
 """
 from __future__ import annotations
@@ -23,6 +23,7 @@ from atuacao import piscar
 from cortes import painel
 from story_director import InstintoSupremoV2Director, draw_foreground_parallax, make_paint
 
+from engine_v5.animation.acting57 import act
 from engine_v5.animation.motion_library import apply_motion_primitive, sakuga_snap
 from engine_v5.cameras.cinematography import CameraRigV5
 from engine_v5.character.nico_v5 import NicoCharacterV5
@@ -239,11 +240,14 @@ def render_frame(i: int, use_gpu: bool = True) -> bytes:
     # --- ACT 2: RULE & FACE-OFF (3.25 -> 9.35s) ---
     elif t < 6.30:
         u = smootherstep(t, 3.25, 6.30)
-        set_cam(1.18 + 0.14 * u, 520 + 40 * u, 965, 0.0, dof=0.10, dim=0.0)
+        set_cam(1.12 + 0.08 * u, 530 + 36 * u, 965, 0.0, dof=0.10, dim=0.0)
         draw_rival_player_v5(c, 310.0, 1380.0, 1.24, 1, 0.35 + 0.08 * sin(t * 3.0), 0.0, t, speech=0.0)
         ps = D.pose_eval.sample(652)
         ps["mood"] = "confident"
-        ps["head_yaw"] = -22.0
+        shift = smootherstep(t,3.5,4.5) - .8*smootherstep(t,5.,6.2)
+        ps.update(head_yaw=-32.+35.*shift, hip_x=12.*shift, spine_lean=-6.+10.*shift,
+                  lh_x=-148., lh_y=98.-56.*shift, rh_x=118., rh_y=94.-118.*shift,
+                  rh_z=32., chest_yaw=-10.+15.*shift)
         apply_motion_primitive(ps, "breathing", (t * 0.45) % 1.0, 0.9)
         ph = NICO.step_physics((750.0, 1405.0), ps, t, 1.2, 1.5)
         NICO.draw(c, (750.0, 1405.0), ps, ph, ui_power=0.0, eye_open=eye_blink, sun_rim=0.50, t_s=t, font_fn=D._font)
@@ -254,16 +258,21 @@ def render_frame(i: int, use_gpu: bool = True) -> bytes:
         ps = D.pose_eval.sample(652)
         ps["mood"] = "determined"
         apply_motion_primitive(ps, "breathing", (t * 0.5) % 1.0, 0.8)
+        touch = smootherstep(t,7.43,7.72) - smootherstep(t,8.65,9.12)
+        ps.update(lh_x=-92.,lh_y=148.,lh_z=20.,rh_x=134.,rh_y=86.,rh_z=34.,
+                  spine_lean=5.*touch,head_yaw=-28.*touch,head_pitch=9.*touch)
         ph = NICO.step_physics((610.0, 1405.0), ps, t, 1.5, 1.5)
-        NICO.draw(c, (610.0, 1405.0), ps, ph, ui_power=0.0, eye_open=eye_blink, sun_rim=0.55, t_s=t, font_fn=D._font)
+        anchors = NICO.draw(c, (610.0, 1405.0), ps, ph, ui_power=0.0, eye_open=eye_blink, sun_rim=0.55, t_s=t, font_fn=D._font)
         if t > 7.35:
-            a_r = int(230 * smootherstep(t, 7.35, 7.85))
-            c.drawCircle(525.0, 995.0, 48.0 + 8.0 * sin(t * 14.0), make_paint(0xFF4258, 8.0, a_r))
-            hx = 310.0 + 145.0 * sakuga_snap(clamp((t - 7.50) / 1.35, 0.0, 1.0), 0.12, 1.06)
+            x,y = anchors["near_shoulder"] + [-8.,18.]
+            c.drawCircle(float(x),float(y),46.+5.*sin(t*14.),make_paint(0xFF4258,6.,int(215*touch)))
             c.save()
-            c.translate(hx, 995.0)
-            c.scale(2.1, 2.1)
-            draw_hand_v5(c, np.array([0.0, 0.0]), np.array([56.0, 0.0]), "open", 1.0, 0xFFCC9E, 0xD88862)
+            c.translate(float(x)-30.-355.*(1.-touch),float(y)+105.*(1.-touch))
+            c.rotate(-15.)
+            c.scale(1.62,1.62)
+            c.drawLine(-260.,0.,0.,0.,make_paint(0x16102A,26.))
+            c.drawLine(-260.,0.,0.,0.,make_paint(0xFFCC9E,21.))
+            draw_hand_v5(c, np.array([0.,0.]), np.array([56.,0.]), "open", 1., 0xFFCC9E, 0xD88862)
             c.restore()
 
     # --- ACT 3: RIVAL #1 REAL SPRINT SUPER SPEED (9.35 -> 13.75s) ---
@@ -291,7 +300,15 @@ def render_frame(i: int, use_gpu: bool = True) -> bytes:
         # Rule-of-thirds right framing: "Quase! Muito lento!"
         u = sakuga_snap((t - 11.75) / 2.0, 0.14, 1.12)
         set_cam(1.88 + 0.18 * clamp(u, 0.0, 1.0), 475, 860, 3.0, dof=0.20, dim=0.15)
-        ps = D.pose_eval.sample(465 if t < 12.6 else 652)
+        ps = D.pose_eval.sample(465).copy()
+        spring = smootherstep(t, 12.30, 12.78)
+        for key, val in D.pose_eval.sample(652).items():
+            if isinstance(val, (float, int)) and key != "body_roll":
+                ps[key] += (val - ps[key]) * spring
+        ps["lh_x"] = -160.
+        ps["lh_z"] = 20.
+        ps["lh_y"] = 82 - 38 * spring
+        ps["head_yaw"] += 12 * sin((t-11.75)*3.5)
         ps["mood"] = "smug"
         ps["rh_pose"] = "point"
         ph = NICO.step_physics((580.0, 1405.0), ps, t, 3.5, 2.0)
@@ -303,7 +320,12 @@ def render_frame(i: int, use_gpu: bool = True) -> bytes:
         ui_grade = 0.50 * smootherstep(t, 14.5, 15.6)
         speedlines_gpu = 0.88 * u
         set_cam(1.38 + 0.45 * (1.0 - smootherstep(t, 15.05, 16.5)), 540, 910, -4.0 + 4.0 * u, dof=0.18, dim=0.50 * u, ep=u, ix=540.0, pitch=0.85)
-        ps = D.pose_eval.sample(368 if t > 15.05 else 352)
+        ps = D.pose_eval.sample(352).copy()
+        rise = smootherstep(t, 14.85, 15.25)
+        for key, val in D.pose_eval.sample(368).items():
+            if isinstance(val, (float, int)) and key != "body_roll":
+                ps[key] += (val - ps[key]) * rise
+        ps["jump_y"] *= 1. - smootherstep(t, 15.27, 15.82)
         ps["mood"] = "determined" if t < 15.05 else "confident"
         ps["lh_pose"], ps["rh_pose"] = "energy", "energy"
         apply_motion_primitive(ps, "transform", clamp((t - 14.4) / 2.2, 0.0, 1.0), 0.9)
@@ -318,45 +340,50 @@ def render_frame(i: int, use_gpu: bool = True) -> bytes:
         speedlines_gpu = 0.80
         scorch = []
         if t >= 17.45: scorch.append((240.0, 1385.0))
-        if t >= 18.45: scorch.append((820.0, 1365.0))
-        if t >= 19.45: scorch.append((540.0, 1250.0))
-        if t >= 20.45: scorch.append((635.0, 1395.0))
+        if t >= 18.10: scorch.append((820.0, 1365.0))
+        if t >= 18.95: scorch.append((820.0, 1190.0))
+        if t >= 19.85: scorch.append((635.0, 1395.0))
 
         # Whip-pan motion blur on each teleport jump!
-        for jt in (17.45, 18.45, 19.45, 20.45):
+        for jt in (17.45, 18.10, 18.95, 19.85):
             if 0.0 <= t - jt < 0.12:
-                whip_blur = (0.018 if jt in (17.45, 19.45) else -0.018, 0.0)
+                whip_blur = (0.018 if jt in (17.45, 18.95) else -0.018, 0.0)
 
         if t < 17.45: nx, ny, pf = 760.0, 1405.0, 465
-        elif t < 18.45: nx, ny, pf = 240.0, 1385.0, 492
-        elif t < 19.45: nx, ny, pf = 820.0, 1365.0, 557
-        elif t < 20.45: nx, ny, pf = 540.0, 1250.0, 523
+        elif t < 18.10: nx, ny, pf = 240.0, 1385.0, 492
+        elif t < 18.95: nx, ny, pf = 820.0, 1365.0, 557
+        elif t < 19.85: nx, ny, pf = 820.0, 1190.0, 523
         else: nx, ny, pf = 635.0, 1395.0, 652
 
-        set_cam(1.01 + 0.10 * smootherstep(t, 17.3, 22.4), 540 + .44 * (nx - 540), 940, -6.5 + 12.0 * smootherstep(t, 17.5, 21.8), dof=0.14, dim=0.48, ep=0.95, ix=nx, scorch=tuple(scorch), pitch=0.35)
-        draw_rival_player_v5(c, 405.0, 1415.0, 1.40, 1, 0.88, 0.0, t, speech=0.0, back_view=(t >= 20.45))
-        age = max(0., t - min(20.45, 17.45 + int(max(0., t - 17.45))))
+        set_cam(1.01 + 0.10 * smootherstep(t, 17.3, 22.4), 540 + .30 * (nx - 540) if pf == 492 else 540 + .44 * (nx - 540), 745 if pf == 523 else 940, -6.5 + 12.0 * smootherstep(t, 17.5, 21.8), dof=0.14, dim=0.48, ep=0.95, ix=nx, scorch=tuple(scorch), pitch=0.35)
+        draw_rival_player_v5(c, 315.0 if pf == 523 else (620.0 if pf == 492 else 405.0), 1415.0, 1.40, 1, 0.88, 0.0, t, speech=0.0, back_view=(t >= 19.85))
+        age = t - max(j for j in (17.30,17.45,18.10,18.95,19.85) if j <= t)
         settle = sin(12 * age) * exp(-4 * age)
         direction = 1 if pf in (557, 652) else -1
         nx += direction * 32 * settle
         if pf == 523:
-            ny -= 85 * sin(pi * age)
+            ny -= 62 * sin(pi * age / .9)
+            nx -= 34 * sin(pi * age / .9)
         ps = D.pose_eval.sample(pf).copy()
+        if pf == 523:
+            ps["body_roll"] += 26. * (age / .9 - .5)
+        if pf == 652:
+            ps = act(ps, "brag", min(1.3, age))
         ps["spine_lean"] += direction * 17 * settle
         ps["head_yaw"] -= direction * 14 * sin(5 * age)
         apply_motion_primitive(ps, "breathing", (t * .6) % 1., .65)
-        ps["mood"] = "smug" if t >= 20.45 else "confident"
-        ps["rh_pose"] = "point" if t >= 20.45 else "energy"
+        ps["mood"] = "smug" if t >= 19.85 else "confident"
+        ps["rh_pose"] = "point" if t >= 19.85 else "energy"
         ph = NICO.step_physics((nx, ny), ps, t, 7.5, 4.0)
         draw_golden_aura_v5(c, nx, ny, 0.54 + .41 * exp(-5 * age), t)
         NICO.draw(c, (nx, ny), ps, ph, ui_power=0.0, eye_open=1.0, mouth_open=m_open if t > 18.8 else 0.0, viseme=m_vis, sun_rim=1.0, t_s=t, font_fn=D._font)
         flash_val = max(
             draw_teleport_flash_v5(c, 240.0, 1120.0, t, 17.45),
-            draw_teleport_flash_v5(c, 820.0, 1100.0, t, 18.45),
-            draw_teleport_flash_v5(c, 540.0, 990.0, t, 19.45),
-            draw_teleport_flash_v5(c, 635.0, 1130.0, t, 20.45),
+            draw_teleport_flash_v5(c, 820.0, 1100.0, t, 18.10),
+            draw_teleport_flash_v5(c, 820.0, 770.0, t, 18.95),
+            draw_teleport_flash_v5(c, 635.0, 1130.0, t, 19.85),
         )
-        draw_ground_shockwave_v5(c, 635.0, 1405.0, t, 20.45, GOLD_ACCENT, 0.65, 720.0)
+        draw_ground_shockwave_v5(c, 635.0, 1405.0, t, 19.85, GOLD_ACCENT, 0.65, 720.0)
 
     # --- ACT 5: RIVAL #1 SPOTS THE PATTERN + NEW MATCHING OVERHEAD VIEW (22.45 -> 31.25s) ---
     elif t < 24.45:
@@ -415,6 +442,7 @@ def render_frame(i: int, use_gpu: bool = True) -> bytes:
         if t < 37.25:
             ps = D.pose_eval.sample(652)
             ps["mood"] = "smug"
+            ps = act(ps, "launch", t - 36.2)
             ph = NICO.step_physics((540.0, 1405.0), ps, t, 5.0 * u, 2.0)
             draw_golden_aura_v5(c, 540.0, 1405.0, smootherstep(t, 36.6, 37.2), t)
             NICO.draw(c, (540.0, 1405.0), ps, ph, ui_power=0.0, eye_open=1.0, sun_rim=0.95, t_s=t, font_fn=D._font)
@@ -433,6 +461,7 @@ def render_frame(i: int, use_gpu: bool = True) -> bytes:
         ps["mood"] = "smug"
         ps["rh_pose"] = "point"
         ps["rh_x"], ps["rh_y"], ps["rh_z"] = 135.0, 10.0, 65.0
+        ps = act(ps, "brag", t - 38.05)
         ph = NICO.step_physics((655.0, 1395.0), ps, t, 5.5, 2.5)
         draw_golden_aura_v5(c, 655.0, 1395.0, 0.85, t)
         anchors = NICO.draw(c, (655.0, 1395.0), ps, ph, ui_power=0.0, eye_open=1.0, mouth_open=m_open, viseme=m_vis, sun_rim=0.9, t_s=t, font_fn=D._font)
@@ -458,11 +487,12 @@ def render_frame(i: int, use_gpu: bool = True) -> bytes:
 
     elif t < 44.75:
         u = smootherstep(t, 40.20, 44.75)
-        set_cam(1.95 + 0.35 * sin(u * pi), 540, 845, -4.0 + 8.0 * sin(t * 7.0) * (1.0 - u), dof=0.22, dim=0.0)
+        set_cam(1.85 + .42 * sin(u * pi), 540 + 40 * sin(u * 2*pi), 875 - 30 * u, -4. + 7. * u + 3. * exp(-4*(t-40.2))*sin(17*(t-40.2)), dof=0.22, dim=0.0)
         ps = D.pose_eval.sample(104)
         ps["mood"] = "comic_defeat" if t > 42.5 else "surprise"
         ps["lh_pose"], ps["rh_pose"] = "open", "open"
         apply_motion_primitive(ps, "comic_react", (t * 0.7) % 1.0, 0.9)
+        ps = act(ps, "protest", t - 40.2)
         ph = NICO.step_physics((540.0, 1405.0), ps, t, 0.5, 0.0)
         NICO.draw(c, (540.0, 1405.0), ps, ph, ui_power=0.0, eye_open=1.0, mouth_open=m_open, viseme=m_vis, sweat=1.0, sun_rim=0.5, t_s=t, font_fn=D._font)
 
@@ -564,13 +594,13 @@ def generate_board(times: list[float], out_path: Path) -> None:
 
 
 if __name__ == "__main__":
-    out_dir = EP2_DIR / "v5_out"
+    out_dir = EP2_DIR / "v57_final"
     out_dir.mkdir(exist_ok=True)
     if len(sys.argv) >= 4 and sys.argv[1] == "parte":
         a, b = int(sys.argv[2]), int(sys.argv[3])
         dt = render_part(a, b, out_dir / f"parte-ep02-{a}.mp4")
-        print(f"EP02 V5.5 PARTE {a}-{b} DONE in {dt:.2f}s", flush=True)
+        print(f"EP02 V5.7 PARTE {a}-{b} DONE in {dt:.2f}s", flush=True)
     elif len(sys.argv) >= 2 and sys.argv[1] == "board":
         times = [0.22, 0.65, 0.86, 2.30, 4.80, 8.20, 10.20, 12.60, 15.20, 18.60, 20.60, 27.50, 31.48, 32.50, 33.80, 35.50, 37.25, 38.40, 39.48, 46.20]
         generate_board(times, out_dir / "quadros-episodio-02-v5.jpg")
-        print("EP02 V5.5 board saved.")
+        print("EP02 V5.7 board saved.")

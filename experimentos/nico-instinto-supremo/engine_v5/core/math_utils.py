@@ -77,7 +77,7 @@ def proj3(x: float, y: float, z: float, yaw_deg: float, pitch_deg: float = 0.0) 
 
 
 def squash_stretch_volume(scale_y: float) -> Tuple[float, float]:
-    """Area-preserving squash & stretch: sx * sy = 1."""
+    """Volume-preserving squash and stretch: sx**2 * sy = 1."""
     sy = clamp(scale_y, 0.68, 1.38)
     sx = 1.0 / math.sqrt(sy)
     return sx, sy

@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Dict, Sequence
 
 import numpy as np
@@ -289,6 +289,10 @@ def draw_nico_head_v5(
     with PROFILER.track("face.nico_head_v5"):
         pal = palette or get_nico_palette(ui_power, hair_ui)
         expr = resolve_expression(mood)
+        accent = {"smug": 7., "confident": 4., "surprise": -4., "comic_defeat": -7.}.get(mood, 1.)
+        accent *= .86 + .14 * math.sin(5 * t_s)
+        raised = replace(expr, brow_lift=expr.brow_lift - accent)
+        relaxed = replace(expr, brow_lift=expr.brow_lift + .45 * accent)
 
         yaw = ((head_yaw + 180.0) % 360.0) - 180.0
         ayaw = abs(yaw)
@@ -436,7 +440,7 @@ def draw_nico_head_v5(
             canvas.translate(far_x, 10.0 + pitch_y * 0.32)
             canvas.rotate(sgn * (-6.5 if ui_power > 0.25 else 0.0))
             draw_anime_eye_v5(
-                canvas, ui_power, eye_open, int(sgn), expr, lx_eye, ly_eye,
+                canvas, ui_power, eye_open, int(sgn), raised, lx_eye, ly_eye,
                 yaw_scale=max(0.02, face_scale_x * 0.92 * min(1.0, (68.0 - ayaw) / 18.0)),
                 reflect_balls=reflect_balls, t_s=t_s, impact_pulse=ui_power * 0.5,
                 skin_shade=pal.skin_shade1,
@@ -448,7 +452,7 @@ def draw_nico_head_v5(
         canvas.translate(near_x, 10.0 + pitch_y * 0.32)
         canvas.rotate(-sgn * (-6.5 if ui_power > 0.25 else 0.0))
         draw_anime_eye_v5(
-            canvas, ui_power, eye_open, int(-sgn), expr, lx_eye, ly_eye,
+            canvas, ui_power, eye_open, int(-sgn), relaxed, lx_eye, ly_eye,
             yaw_scale=max(0.62, face_scale_x * 0.92),
             reflect_balls=reflect_balls, t_s=t_s, impact_pulse=ui_power * 0.5,
             skin_shade=pal.skin_shade1,

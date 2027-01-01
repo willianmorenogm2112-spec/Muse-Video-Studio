@@ -117,7 +117,7 @@ def draw_rival_player_v5(
             rp = float(run_phase)
             twist = 28.0 * math.sin(rp)
             lean = 26.0 + 5.0 * math.sin(rp * 2.0)
-            hip = np.array([0.0, -163.0 + 12.0 * math.cos(2 * rp)])
+            hip = np.array([0.0, -164.0 - 8.0 * math.cos(2 * rp)])
         else:
             twist = (1.0 - laugh_p) * (-28.0 + 56.0 * throw_p) + laugh_p * 4.0 * math.sin(t_s * 16.0)
             lean = (1.0 - laugh_p) * (-15.0 + 34.0 * throw_p) + laugh_p * (-4.0 + 5.5 * abs(math.sin(t_s * 12.0)))
@@ -126,15 +126,18 @@ def draw_rival_player_v5(
                 twist = 22.0 * reach_back
             hip = np.array([0.0, -186.0 + 16.0 * math.sin(throw_p * math.pi)])
 
+        if not is_running:
+            breath = math.sin(t_s * 4.6 + rival_id)
+            hip[1] += 2.7 * breath
+            lean += 1.35 * math.sin(t_s * 4.6 + rival_id - .55)
+            twist += 2.5 * breath
         # 1. Deformable legs (real sprint cycle + foot smear when running!)
         for d in (-1, 1):
             h_pt = hip + np.array([d * 28.0, 0.0])
             if is_running:
                 ph_leg = float(run_phase) + (0.0 if d == 1 else math.pi)
-                stride_x = 84.0 * math.sin(ph_leg)
-                lift_y = -max(0.0, math.cos(ph_leg)) ** 2 * 91.0 - 18.0 * math.sin(ph_leg) ** 4
-                foot = np.array([stride_x, lift_y])
-                f_roll = -28.0 * math.sin(ph_leg)
+                foot, f_roll = sprint_foot(ph_leg)
+                foot[0] += d * 14.
             else:
                 foot = np.array([d * 80.0 - 10.0, 0.0])
                 f_roll = 0.0
@@ -192,7 +195,7 @@ def draw_rival_player_v5(
                 elbow = shoulder + np.array([math.cos(ang_u), math.sin(ang_u)]) * 72.0
                 hand = elbow + np.array([math.cos(ang_l), math.sin(ang_l)]) * 68.0
                 flex_a = 72.0
-                h_pose = "energy"
+                h_pose = "fist"
             elif back_view and side == 1 and reach_back > 0.02:
                 # Casual blind reach-back straight onto Nico's shoulder ("PEGO!")
                 elbow = shoulder + np.array([62.0 * reach_back + 20.0, 28.0 * (1.0 - reach_back) - 6.0])
@@ -224,8 +227,7 @@ def draw_rival_player_v5(
                     # Aim at the visible sleeve below the shoulder pivot.
                     local = (np.asarray(target) - [x, y]) / scale + np.array([-6., 19.])
                     rest = shoulder + np.array([36., 120.])
-                    goal = local - unit2(local - shoulder) * 18.
-                    e, w = tap_arm(shoulder, rest + reach_back * (goal - rest))
+                    e, w = contact_arm(shoulder, local, rest, reach_back)
                     canvas.save()
                     canvas.translate(float(x), float(y))
                     canvas.scale(scale, scale)
@@ -238,7 +240,7 @@ def draw_rival_player_v5(
                 wr_r = hand + (hand - elbow) * 0.22
 
         # 4. Head: Full back-view support (for blind tap twist!) OR sculpted expressive front/3/4 face
-        hx, hy = sh[0] + lean * 0.38, sh[1] - 98.0
+        hx, hy = head_base
         canvas.save()
         canvas.translate(float(hx), float(hy))
         canvas.rotate(lean * 0.35)
@@ -376,3 +378,25 @@ def tap_arm(root, target):
     half = min(d * .5, 75.95)
     bend = np.array([-axis[1], axis[0]]) * math.sqrt(76.**2 - half**2)
     return root + half * axis + bend * (.48 + .52 * half / 76.), root + 2 * half * axis
+
+def sprint_foot(phase):
+    """Local units per radian match the distance-driven cycle at scale 1.48."""
+    a = .78
+    speed = 131. / 1.48
+    angle = phase % math.tau - math.pi
+    if abs(angle) <= a:
+        return np.array([-speed * angle, 0.]), 0.
+    # Cubic swing matches the planted foot velocity at both endpoints.
+    duration = math.tau - 2 * a
+    u = ((angle - a) % math.tau) / duration
+    x = speed * (-a - duration * u + math.tau * u**2 * (3 - 2*u))
+    lift = math.sin(math.pi * u)**2
+    return np.array([x, -lift * (86 + 23 * math.sin(math.tau*u))]), 38 * lift * math.cos(math.pi*u)
+
+def contact_arm(shoulder, sleeve, rest, weight):
+    """Solve for the centre of the palm, including forearm rotation."""
+    goal = sleeve - unit2(sleeve - shoulder) * 18.
+    for _ in range(6):
+        elbow, wrist = tap_arm(shoulder, goal)
+        goal = sleeve - unit2(wrist - elbow) * 18.
+    return tap_arm(shoulder, rest + weight * (goal - rest))
